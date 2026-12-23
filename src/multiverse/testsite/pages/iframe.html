@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Frames</title><style>iframe{width:420px;height:220px;border:5px solid gray;padding:7px;display:block}</style>
+<button>Outer button</button><iframe src="/inner?same"></iframe><iframe id="other"></iframe>
+<div style="height:1500px"></div><iframe src="/inner?far"></iframe>
+<script>other.src="http://localhost:"+location.port+"/nested"</script>

@@ -52,6 +52,9 @@ def build_arguments(browser: BrowserInfo, user_data_dir: Path, headless: bool) -
         "--remote-debugging-port=0",
         "--no-first-run",
         "--no-default-browser-check",
+        # Keep covered windows working, because several profiles run at once.
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
     ]
     if headless:
         arguments.append("--headless=new")

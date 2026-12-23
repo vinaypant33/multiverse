@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Popups</title><style>#cover:not([hidden]){position:fixed;inset:0;background:#0008}#box{background:#fff;margin:80px;padding:20px}</style>
+<button onclick="out.textContent='Counted'">Count</button>
+<button onclick="alert('Hello from the page');out.textContent='Alert closed'">Show alert</button>
+<button onclick="out.textContent=confirm('Empty the basket?')?'Emptied':'Kept'">Basket</button>
+<button onclick="cover.hidden=false">Show panel</button>
+<a href="/index" target="_blank">Open new tab</a>
+<p id="out"></p>
+<div id="cover" hidden><div id="box" role="dialog"><p>Panel</p>
+<button onclick="cover.hidden=true">Close panel</button><button onclick="out.textContent='Agreed'">Yes</button></div></div>

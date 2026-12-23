@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Slow content</title><p id="note">Loading data</p><div id="late"></div>
+<a href="/index?delay=1.2">Slow link</a><script>
+setTimeout(()=>{note.remove();late.innerHTML='<button onclick="this.textContent=\'Late done\'">Late button</button>'},900);
+</script>

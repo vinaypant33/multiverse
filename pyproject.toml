@@ -8,13 +8,16 @@ version = "0.1.0"
 description = "Lets small local language models control a real browser."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["websockets>=15,<17"]
+dependencies = ["websockets>=15,<17", "pydantic>=2.7,<3", "Pillow>=11"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.25"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+multiverse = ["js/*.js", "testsite/pages/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

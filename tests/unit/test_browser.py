@@ -6,7 +6,7 @@ import pytest
 from multiverse.browser import finder
 from multiverse.browser.finder import BrowserInfo, BrowserKind, FileIdentity
 from multiverse.browser.launcher import build_arguments, is_directory_in_use, read_port_file
-from multiverse.browser.session import check_url
+from multiverse.browser.session import check_url, is_browser_dialog
 from multiverse.errors import BrowserNotFoundError, NavigationError
 
 
@@ -80,3 +80,9 @@ def test_allowed_urls(url):
 def test_refused_urls(url):
     with pytest.raises(NavigationError):
         check_url(url)
+
+
+def test_browser_dialogs_are_not_tabs():
+    assert is_browser_dialog("edge://sync-confirmation-dialog/")
+    for url in ("edge://newtab/", "https://dialog.example/popup", "about:blank"):
+        assert not is_browser_dialog(url)

@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Inner</title><div id="where"></div>
+<button id="b">Inner</button> <input id="f"><p id="out"></p><script>
+const n=location.search.slice(1);b.textContent="Inner "+n;f.placeholder="Field "+n;
+b.onclick=()=>{out.textContent="Clicked "+n};f.oninput=()=>{out.textContent="Typed "+f.value};
+f.onkeydown=(e)=>{if(e.key==="Escape")out.textContent="Escaped "+n};
+</script>

@@ -17,7 +17,13 @@ Opens two separate profiles on https://example.com:
 .venv\Scripts\python examples\two_profiles.py
 ```
 
-Add `--browser edge` to use Edge when the demo profiles are first created.
+The tools demo fills in a local form and asks before submitting it:
+
+```powershell
+.venv\Scripts\python examples\tools_demo.py
+```
+
+For the first demo, add `--browser edge` to use Edge when the demo profiles are first created.
 
 ## Tests
 
@@ -40,5 +46,25 @@ async def main():
 
 asyncio.run(main())
 ```
+
+## Tools
+
+`open_url`, `read_page`, `find_element`, `click`, `type_text`, `press_key`, `scroll`, `select_option`, `wait_for`, `screenshot`, `list_tabs`, `switch_tab`, `go_back`
+
+```python
+from multiverse.tools import Toolbox
+
+async def ask(request):              # called before sending, submitting, buying or deleting
+    print(request.action, request.target, request.details)
+    return False                     # only True allows it
+
+async with Toolbox(profile.session, approver=ask) as tools:
+    page = await tools.run("read_page")
+    await tools.run("click", {"element_id": 12})
+```
+
+Each call returns `success`, `method_used`, `result`, `error` and `duration`. `Toolbox.schemas()` gives the definitions for language model tool calls.
+
+Set `MULTIVERSE_TEST_BROWSER=edge` to run the tool tests in Edge.
 
 Profiles contain login data. They are stored in `%USERPROFILE%\.multiverse`, outside this folder.

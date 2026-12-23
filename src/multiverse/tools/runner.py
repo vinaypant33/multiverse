@@ -1,0 +1,125 @@
+"""The only way to run a tool: validate, ask for approval, act, report."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from collections.abc import Mapping
+from pathlib import Path
+from types import TracebackType
+from typing import Any
+
+from pydantic import ValidationError
+
+from multiverse.browser.session import BrowserSession
+from multiverse.config import data_dir
+from multiverse.errors import (
+    CdpDisconnectedError,
+    CdpTimeoutError,
+    FrameGoneError,
+    MultiverseError,
+    NavigationError,
+    StoppedError,
+    ToolError,
+)
+from multiverse.safety import Approver, SafetyGate, StopController
+from multiverse.tools.base import ToolFailure, ToolResult
+from multiverse.tools.context import ToolContext
+from multiverse.tools.registry import TOOLS
+
+logger = logging.getLogger(__name__)
+
+_ERROR_CODES: tuple[tuple[type[MultiverseError], str], ...] = (
+    (StoppedError, "stopped"),
+    (CdpDisconnectedError, "disconnected"),
+    (CdpTimeoutError, "timeout"),
+    (NavigationError, "navigation_failed"),
+    (FrameGoneError, "page_changed"),
+)
+
+
+class Toolbox:
+    """Runs tools in one browser, one at a time.
+
+    approver is asked before anything is sent, submitted, bought or deleted.
+    Without one, those actions are refused.
+    """
+
+    def __init__(
+        self,
+        session: BrowserSession,
+        *,
+        approver: Approver | None = None,
+        stop: StopController | None = None,
+        screenshots: Path | None = None,
+    ) -> None:
+        self.stop = stop or StopController()
+        self._context = ToolContext(
+            session, SafetyGate(approver), screenshots or data_dir() / "screenshots"
+        )
+        self._one_at_a_time = asyncio.Lock()
+
+    @staticmethod
+    def schemas() -> list[dict[str, Any]]:
+        """All tools in the format used for language model tool calls."""
+        return [tool.schema() for tool in TOOLS.values()]
+
+    async def run(self, name: str, arguments: Mapping[str, Any] | None = None) -> ToolResult:
+        """Run one tool. Problems are returned in the result, not raised."""
+        started = time.perf_counter()
+
+        def failed(code: str, message: str, method: str = "none") -> ToolResult:
+            duration = round(time.perf_counter() - started, 3)
+            return ToolResult(False, method, None, ToolFailure(code, message), duration)
+
+        tool = TOOLS.get(name)
+        if tool is None:
+            return failed("unknown_tool", f"There is no tool named '{name[:50]}'.")
+        try:
+            values = tool.arguments.model_validate(dict(arguments or {}))
+        except ValidationError as error:
+            # The rejected value itself is left out, as it may be private.
+            problems = "; ".join(
+                f"{'.'.join(map(str, item['loc'])) or 'arguments'}: {item['msg']}"
+                for item in error.errors(include_input=False, include_url=False)
+            )
+            return failed("invalid_arguments", problems)
+
+        method = "none"
+
+        async def work() -> dict[str, Any]:
+            nonlocal method
+            if tool.check is not None:
+                request = await tool.check(self._context, values)
+                if request is not None:
+                    await self._context.gate.require(request)
+            method = "cdp"
+            return await tool.run(self._context, values)
+
+        async with self._one_at_a_time:
+            try:
+                result = await self.stop.run(work())
+            except ToolError as error:
+                return failed(error.code, str(error), method)
+            except MultiverseError as error:
+                code = next((c for kind, c in _ERROR_CODES if isinstance(error, kind)), "browser")
+                return failed(code, str(error), method)
+            except Exception:
+                logger.exception("The tool %s failed unexpectedly.", name)
+                return failed("internal", "The tool failed unexpectedly.", method)
+        return ToolResult(True, method, result, None, round(time.perf_counter() - started, 3))
+
+    def close(self) -> None:
+        self._context.close()
+
+    async def __aenter__(self) -> Toolbox:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()

@@ -41,19 +41,27 @@ def check_url(url: str) -> str:
     return url
 
 
+def is_browser_dialog(url: str) -> bool:
+    """True for the browser's own dialogs, which it reports as if they were tabs."""
+    parts = urlsplit(url)
+    return parts.scheme in ("chrome", "edge") and any(
+        word in (parts.hostname or "") for word in ("dialog", "popup", "bubble")
+    )
+
+
 class Tab:
     """One attached browser tab."""
 
     def __init__(self, connection: CdpConnection, target_id: str, session_id: str) -> None:
         self.id = target_id
         self._connection = connection
-        self._session_id = session_id
+        self.session_id = session_id
 
     async def send(
         self, method: str, params: dict[str, Any] | None = None, *, timeout: float = 30.0
     ) -> dict[str, Any]:
         return await self._connection.send(
-            method, params, session_id=self._session_id, timeout=timeout
+            method, params, session_id=self.session_id, timeout=timeout
         )
 
     async def info(self) -> TabInfo:
@@ -91,7 +99,7 @@ class Tab:
                 loaded.put_nowait(event["loaderId"])
 
         unsubscribe = self._connection.on(
-            "Page.lifecycleEvent", on_lifecycle, session_id=self._session_id
+            "Page.lifecycleEvent", on_lifecycle, session_id=self.session_id
         )
         navigation = closed = None
         try:
@@ -129,6 +137,12 @@ class BrowserSession:
         self._tabs: dict[str, Tab] = {}
         self._close_lock = asyncio.Lock()
         self._finished = False
+        connection.on("Target.detachedFromTarget", self._forget_tab)
+
+    def _forget_tab(self, event: dict[str, Any]) -> None:
+        for tab_id, tab in list(self._tabs.items()):
+            if tab.session_id == event["sessionId"]:
+                del self._tabs[tab_id]
 
     @classmethod
     async def start(
@@ -160,7 +174,9 @@ class BrowserSession:
     async def list_tabs(self) -> list[TabInfo]:
         targets = (await self.connection.send("Target.getTargets"))["targetInfos"]
         return [
-            TabInfo(t["targetId"], t["title"], t["url"]) for t in targets if t["type"] == "page"
+            TabInfo(t["targetId"], t["title"], t["url"])
+            for t in targets
+            if t["type"] == "page" and not is_browser_dialog(t["url"])
         ]
 
     async def attach(self, tab_id: str) -> Tab:

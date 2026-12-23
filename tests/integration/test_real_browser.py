@@ -41,7 +41,7 @@ class Pages(BaseHTTPRequestHandler):
 
 
 @pytest.fixture
-def site():
+def pages():
     server = ThreadingHTTPServer(("127.0.0.1", 0), Pages)
     server.release = threading.Event()
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -63,7 +63,7 @@ async def cookies(profile):
 
 
 @pytest.mark.parametrize("browser", ["chrome", "edge"])
-async def test_two_profiles_are_separate_and_keep_their_logins(manager, site, browser):
+async def test_two_profiles_are_separate_and_keep_their_logins(manager, pages, browser):
     names = ("one", "two")
     for name in names:
         manager.create(name, browser)
@@ -72,9 +72,9 @@ async def test_two_profiles_are_separate_and_keep_their_logins(manager, site, br
     assert one.session.port != two.session.port
     assert all(profile.is_open for profile in manager.list())
 
-    page = await (await one.session.first_tab()).navigate(site + "/")
-    assert (page.title, page.url) == ("Local page", site + "/")
-    cookie = {"name": "login", "value": "yes", "url": site, "expires": 4102444800}
+    page = await (await one.session.first_tab()).navigate(pages + "/")
+    assert (page.title, page.url) == ("Local page", pages + "/")
+    cookie = {"name": "login", "value": "yes", "url": pages, "expires": 4102444800}
     await one.session.connection.send("Storage.setCookies", {"cookies": [cookie]})
     assert await cookies(one) == {"login": "yes"}
     assert await cookies(two) == {}
@@ -135,18 +135,18 @@ async def test_profile_is_released_when_the_browser_disappears(manager, how):
     assert (await manager.open("gone", headless=True)).is_open
 
 
-async def test_navigation_results(manager, site):
+async def test_navigation_results(manager, pages):
     manager.create("nav")
     tab = await (await manager.open("nav", headless=True)).session.first_tab()
-    await tab.navigate(site + "/")
-    assert (await tab.navigate(site + "/#part")).url == site + "/#part"
-    await tab.navigate(site + "/redirect")
+    await tab.navigate(pages + "/")
+    assert (await tab.navigate(pages + "/#part")).url == pages + "/#part"
+    await tab.navigate(pages + "/redirect")
     with pytest.raises(CdpTimeoutError):
-        await tab.navigate(site + "/slow", timeout=0.5)
+        await tab.navigate(pages + "/slow", timeout=0.5)
     started = time.monotonic()
     with pytest.raises(NavigationError):
         await tab.navigate("http://127.0.0.1:1/")
-    assert (await tab.navigate(site + "/done")).title == "Done"
+    assert (await tab.navigate(pages + "/done")).title == "Done"
     assert time.monotonic() - started < 5, "a timed-out page must not block the tab"
 
 

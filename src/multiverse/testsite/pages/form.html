@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Form</title><style>label{display:block;margin:6px}</style>
+<form role="search" action="/index"><input name="q" placeholder="Search the site"><button>Go</button></form>
+<h1>Contact form</h1>
+<form method="post" action="/submit">
+<label>Full name <input name="name"></label>
+<label>Email <input name="email" type="email" value="old@example.com"></label>
+<label>Password <input name="password" type="password" value="secret-value"></label>
+<label>Card number <input name="card" autocomplete="cc-number"></label>
+<label>Visit date <input name="date" type="date"></label>
+<label>Message <textarea name="message"></textarea></label>
+<label>Country <select name="country"><option value="">Choose</option><option value="in">India</option><option value="np">Nepal</option><option value="xx" disabled>Closed</option></select></label>
+<label><input type="checkbox" name="news"> Send me news</label>
+<label><input type="radio" name="size" value="s"> Small</label>
+<label><input type="radio" name="size" value="l"> Large</label>
+<label>Short code <input name="code" maxlength="3"></label>
+<label>Reference <input value="fixed" readonly></label>
+<label>Attachment <input type="file" name="file"></label>
+<button>Submit form</button> <button type="button" disabled>Unavailable</button>
+</form>

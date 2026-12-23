@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Dropdowns</title>
+<label>Colour <select id="colour" onchange="out.textContent='Colour is '+this.value"><option>Red</option><option>Green</option><option>नीला</option></select></label>
+<label>Stubborn <select onchange="this.selectedIndex=0"><option>First</option><option>Second</option></select></label>
+<button aria-haspopup="listbox" aria-expanded="false" id="city">Choose a city</button>
+<div role="listbox" id="list" hidden><div role="option">Delhi</div><div role="option">Mumbai</div></div>
+<p id="out"></p><script>
+city.onclick=()=>{list.hidden=!list.hidden;city.setAttribute("aria-expanded",!list.hidden)};
+list.onclick=(e)=>{out.textContent="City is "+e.target.textContent;list.hidden=true};
+</script>

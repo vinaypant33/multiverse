@@ -56,3 +56,19 @@ class ProfileInUseError(ProfileError):
 
 class ConfirmationRequiredError(ProfileError):
     """A destructive action was requested without confirmation."""
+
+
+class FrameGoneError(MultiverseError):
+    """A page or frame was replaced while it was being used."""
+
+
+class StoppedError(MultiverseError):
+    """The user stopped everything."""
+
+
+class ToolError(MultiverseError):
+    """A tool could not do its job. The code tells a program what to do next."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
