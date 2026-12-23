@@ -1,5 +1,6 @@
 # Browser profiles (cookies, logins, history)
-profiles/
+/profiles/
+**/browser-data/
 
 # Secrets
 .env
@@ -27,3 +28,7 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Tests and packaging
+.pytest_cache/
+*.egg-info/
