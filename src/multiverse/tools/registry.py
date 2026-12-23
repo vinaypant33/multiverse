@@ -2,6 +2,7 @@
 
 from multiverse.tools import (
     click,
+    click_by_description,
     find_element,
     go_back,
     list_tabs,
@@ -23,6 +24,7 @@ TOOLS = {
         read_page,
         find_element,
         click,
+        click_by_description,
         type_text,
         press_key,
         scroll,

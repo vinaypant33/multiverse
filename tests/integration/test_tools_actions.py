@@ -46,7 +46,7 @@ async def test_type_text_limits(web):
             "type_text", "needs_user", element_id=await web.find(private), text="hunter2"
         )
     await web.fails(
-        "type_text", "not_verified", element_id=await web.find("Short code"), text="12345"
+        "type_text", "too_long", element_id=await web.find("Short code"), text="12345"
     )
     await web.fails(
         "type_text", "not_editable", element_id=await web.find("Reference"), text="x"

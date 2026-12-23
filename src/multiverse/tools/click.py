@@ -55,9 +55,28 @@ async def run(context: ToolContext, arguments: Click) -> dict[str, Any]:
         if after is not None:
             wanted = True if before["type"] == "radio" else not before["checked"]
             if after["checked"] is not wanted:
-                raise ToolError("not_verified", f"The {before['type']} did not change.")
+                raise ToolError("not_changed", f"The {before['type']} did not change.")
             result["checked"] = after["checked"]
     return result
 
 
-TOOL = Tool("click", "Click a button, link or other element by its ID.", Click, run, check)
+async def look_and_click(
+    context: ToolContext, arguments: Click, reason: ToolError, approved: bool
+) -> dict[str, Any]:
+    ref = await context.element(arguments.element_id)
+    await context.inspect(ref)
+    return await context.vision.click(
+        context, ref.label, reason, tool="click", ref=ref, approved=approved
+    )
+
+
+TOOL = Tool(
+    "click",
+    "Click a button, link or other element by its ID.",
+    Click,
+    run,
+    check,
+    look_and_click,
+    # Only cases in which the first click certainly did not arrive.
+    frozenset({"not_verified", "not_ready"}),
+)

@@ -1,13 +1,13 @@
 # Progress
 
-**Current state:** Part 3 built and tested, awaiting review before Part 4.
+**Current state:** Part 4 built and tested, awaiting review before Part 5.
 
 | Part | Status |
 |---|---|
 | 1. Architecture | Approved 2026-12-23 ([document](docs/ARCHITECTURE.md)) |
 | 2. Browser connection and profiles | Done |
-| 3. Small tools | Built, awaiting review |
-| 4. Vision fallback | Not started |
+| 3. Small tools | Done |
+| 4. Vision fallback | Built, awaiting review |
 | 5. Natural language agent | Not started |
 | 6. Voice control | Not started |
 | 7. Desktop app and Worktown | Not started |
@@ -40,13 +40,30 @@
 - 124 tests pass in Chrome: 93 unit tests and 31 with a real browser. The 23 tool tests also pass in Edge.
 - Problems found by testing and fixed: approval questions left out text fields; dropdown names included every option; `go_back` could report a failure although it worked; an Edge sign-in dialog was counted as a tab; a click could miss a button that was still moving.
 
+## Part 4 tests (2026-12-23)
+- Canvas task with Qwen3-VL-8B and the real mouse: completed, 3 of 3 targets found on the first attempt. 14 to 45 seconds per step while another program used the graphics card fully.
+- Real clicks were exact on all four monitors, including one at 150% scaling and negative coordinates. Real typing (English, Hindi, emoji) and the stop hotkey work.
+- 9 tests cover the fallback rules with a scripted model, without the real mouse.
+- Found by testing and fixed: the model denied seeing targets without text until the question was reworded. The new wording was right in 8 of 8 trial questions, 3 of them about missing targets.
+- **Not tested:** a person moving the mouse by hand to stop an action, and loading the model through Multiverse itself, because LM Studio already had it loaded.
+
+Decisions:
+- At most 3 attempts. An approved action is clicked once only. A known element must be hit exactly.
+- Only a model on this computer is accepted. A model that was already loaded stays loaded.
+- `click_by_description` was added as a 14th tool, because things drawn on a canvas have no element ID.
+- The reason for each fallback is logged in `logs/fallbacks.jsonl`, without page text.
+
+Real-mouse tests only run when asked for: set `MULTIVERSE_REAL_MOUSE=1`, and `MULTIVERSE_REAL_MODEL=1` for the model test.
+
 ## Known limits
 - Private fields are recognised by type, label and name. A site that labels them unusually could be missed.
 - CAPTCHAs are reported as `needs_user`, but recognition has not been tested against a real one.
 - Risky words are only known in English, Hindi and Hinglish. Submit buttons ask in any language.
-- Elements in closed shadow DOM and drawn on a canvas are not listed. The vision fallback in Part 4 covers them.
+- Elements in closed shadow DOM and drawn on a canvas are not listed. `click_by_description` can click them, but typing into a canvas is not supported yet.
 - With almost no free memory, browser screenshots can exceed their 30 second limit.
 - Not run on Python 3.11, which is not installed here; only the syntax was checked.
 - While a profile is open, other programs on this PC could connect to its local control port.
 - If the Python program is killed, its browser window stays open. Close that window before opening the profile again.
 - LM Studio hung when loading the model on first request; explicit loading worked (relevant to Part 4).
+- Vision needs a visible browser window and about 6 GB of graphics memory. It is much slower while other programs use the graphics card.
+- After a stop, `tools.stop.resume()` must be called before anything runs again.

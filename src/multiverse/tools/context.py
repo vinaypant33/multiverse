@@ -13,6 +13,9 @@ from multiverse.browser.page import Dialog, Frame, Page
 from multiverse.browser.session import BrowserSession, TabInfo
 from multiverse.errors import FrameGoneError, ToolError
 from multiverse.safety import ApprovalRequest, SafetyGate
+from multiverse.vision.fallback import VisionFallback
+
+Box = tuple[float, float, float, float]
 
 _EFFECT_SECONDS = 1.0
 _LOCATE_SECONDS = 3.0
@@ -44,8 +47,15 @@ class Outcome:
 
 
 class ToolContext:
-    def __init__(self, session: BrowserSession, gate: SafetyGate, screenshots: Path) -> None:
+    def __init__(
+        self,
+        session: BrowserSession,
+        gate: SafetyGate,
+        screenshots: Path,
+        vision: VisionFallback | None = None,
+    ) -> None:
         self.session = session
+        self.vision = vision
         self.gate = gate
         self.screenshots = screenshots
         self._pages: dict[str, Page] = {}
@@ -185,6 +195,43 @@ class ToolContext:
             return await ref.page.call(ref.frame, snippet, ref.local_id, *arguments)
         except FrameGoneError:
             raise_for_status("gone")
+
+    async def private_areas(self, page: Page) -> list[Box]:
+        """Where private fields are, as left, top, right and bottom."""
+        areas = []
+        for frame in await page.frames():
+            try:
+                for box in await page.call(frame, "private_areas"):
+                    start = await page.to_viewport(frame, box["x"], box["y"])
+                    areas.append(
+                        (start.x, start.y, start.x + box["width"], start.y + box["height"])
+                    )
+            except FrameGoneError:
+                if frame.parent is None:
+                    raise
+        return areas
+
+    async def element_at(self, page: Page, x: float, y: float) -> dict[str, Any] | None:
+        """The control at a point of the tab, looking into nested frames.
+
+        None means that the point is outside the page.
+        """
+        frames = await page.frames()
+        current = frames[0]
+        while True:
+            place = await page.call(current, "element_at", x, y)
+            if place is None or place["captcha"] or "frame" not in place:
+                return place
+            x, y = x - place["frame"]["x"], y - place["frame"]["y"]
+            for child in frames:
+                if child.parent is current:
+                    start = await page.to_viewport(child, 0, 0)
+                    offset = await page.to_viewport(current, place["frame"]["x"], place["frame"]["y"])
+                    if abs(start.x - offset.x) < 1 and abs(start.y - offset.y) < 1:
+                        current = child
+                        break
+            else:
+                return {"captcha": False, "unknown": True}
 
     async def focused(self) -> tuple[Frame, dict[str, Any]] | None:
         """The element that receives key presses, searching all frames."""

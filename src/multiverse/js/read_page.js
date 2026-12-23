@@ -4,10 +4,9 @@ function (wholePage, textLimit) {
   const all = mv.interactive();
   const listed = wholePage ? all : all.filter(mv.isOnScreen);
   const captcha = [...mv.walk(document)].some((element) => {
-    if (element.tagName !== "IFRAME" || !mv.isVisible(element)) return false;
+    if (!mv.isCaptcha(element) || !mv.isVisible(element)) return false;
     const box = element.getBoundingClientRect();
-    return box.width >= 200 && box.height >= 50 &&
-      /recaptcha\/(api2|enterprise)\/(anchor|bframe)|hcaptcha\.com|challenges\.cloudflare\.com/.test(element.src);
+    return box.width >= 200 && box.height >= 50;
   });
   return {
     title: mv.clean(document.title),

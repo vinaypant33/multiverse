@@ -188,6 +188,11 @@ function () {
   const interactive = () =>
     [...walk(document)].filter((element) => isInteractive(element) && isVisible(element));
 
+  const isCaptcha = (element) =>
+    element.tagName === "IFRAME" &&
+    /recaptcha\/(api2|enterprise)\/(anchor|bframe)|hcaptcha\.com|challenges\.cloudflare\.com/
+      .test(element.src);
+
   const visibleText = (limit, onlyOnScreen) => {
     const parts = [];
     let length = 0;
@@ -314,7 +319,7 @@ function () {
 
   globalThis.multiverse = {
     activeElement, checkedOf, clean, controlOf, describe, elementAt, get, idOf, inspect,
-    interactive, isAnimating, isDisabled, isEditable, isOnScreen, isSecret, isVisible, nameOf, reaches, roleOf,
+    interactive, isAnimating, isCaptcha, isInteractive, isDisabled, isEditable, isOnScreen, isSecret, isVisible, nameOf, reaches, roleOf,
     startWatch, stopWatch, valueOf, visibleText, walk,
     watchState: () => watch?.state ?? null,
   };

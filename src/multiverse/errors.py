@@ -72,3 +72,7 @@ class ToolError(MultiverseError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+
+
+class VisionError(MultiverseError):
+    """The vision model or real mouse control is not available."""

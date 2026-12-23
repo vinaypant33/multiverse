@@ -17,6 +17,7 @@ class StopController:
 
     def __init__(self) -> None:
         self._stopped = False
+        self._reason = ""
         self._guard = threading.Lock()
         self._waiting: set[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = set()
 
@@ -24,8 +25,10 @@ class StopController:
     def is_stopped(self) -> bool:
         return self._stopped
 
-    def stop(self) -> None:
+    def stop(self, reason: str = "") -> None:
         with self._guard:
+            if not self._stopped:
+                self._reason = reason
             self._stopped = True
             for loop, event in self._waiting:
                 loop.call_soon_threadsafe(event.set)
@@ -34,6 +37,13 @@ class StopController:
         with self._guard:
             self._stopped = False
 
+    def raise_if_stopped(self) -> None:
+        if self._stopped:
+            raise StoppedError(self._message())
+
+    def _message(self) -> str:
+        return f"Everything is stopped. {self._reason}".strip()
+
     async def run(self, work: Coroutine[Any, Any, T]) -> T:
         """Run work, but cancel it as soon as stop() is called."""
         event = asyncio.Event()
@@ -41,7 +51,7 @@ class StopController:
         with self._guard:
             if self._stopped:
                 work.close()
-                raise StoppedError("Everything is stopped.")
+                raise StoppedError(self._message())
             self._waiting.add(entry)
         task = asyncio.create_task(work)
         signal = asyncio.create_task(event.wait())
@@ -49,7 +59,7 @@ class StopController:
             await asyncio.wait({task, signal}, return_when=asyncio.FIRST_COMPLETED)
             if task.done():
                 return task.result()
-            raise StoppedError("The action was stopped.")
+            raise StoppedError(self._message())
         finally:
             with self._guard:
                 self._waiting.discard(entry)

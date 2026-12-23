@@ -9,7 +9,8 @@ from multiverse.tools.registry import TOOLS
 from multiverse.tools.type_text import same_text
 
 NAMES = [
-    "open_url", "read_page", "find_element", "click", "type_text", "press_key", "scroll",
+    "open_url", "read_page", "find_element", "click", "click_by_description", "type_text",
+    "press_key", "scroll",
     "select_option", "wait_for", "screenshot", "list_tabs", "switch_tab", "go_back",
 ]
 

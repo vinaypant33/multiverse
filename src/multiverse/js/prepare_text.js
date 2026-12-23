@@ -35,5 +35,6 @@ function (id, text, clear) {
       // Email and number fields do not support this; focus puts the caret last.
     }
   }
-  return { status: "ready", expected: clear ? text : before + text, had_text: before !== "" };
+  return { status: "ready", expected: clear ? text : before + text, had_text: before !== "",
+    limit: element.maxLength > 0 ? element.maxLength : null };
 }

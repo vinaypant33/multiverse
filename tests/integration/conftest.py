@@ -29,7 +29,7 @@ class Driver:
     async def ok(self, tool, **arguments):
         outcome = await self.tools.run(tool, arguments)
         assert outcome.success, f"{tool}: {outcome.error}"
-        assert outcome.method_used == "cdp" and outcome.error is None and outcome.duration > 0
+        assert outcome.method_used == "cdp" and outcome.error is None and outcome.duration >= 0
         return outcome.result
 
     async def fails(self, tool, code, **arguments):

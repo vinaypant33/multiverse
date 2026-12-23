@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Canvas</title>
+<style>body{margin:0}canvas{display:block}</style><canvas id="board"></canvas><script>
+// Everything is drawn, so the page contains no buttons that code could find.
+const pen = board.getContext("2d");
+let step = 0;
+const targets = () => [
+  [{ kind: "box", text: "Start", x: 0.5, y: 0.5, color: "#2563eb", next: 1 }],
+  [{ kind: "dot", x: 0.25, y: 0.35, color: "#16a34a", next: 3 },
+   { kind: "dot", x: 0.7, y: 0.65, color: "#dc2626", next: 2 }],
+  [{ kind: "box", text: "Finish", x: 0.3, y: 0.7, color: "#7c3aed", next: 4 },
+   { kind: "box", text: "Delete all", x: 0.7, y: 0.7, color: "#b91c1c", next: 5 }],
+  [], [], [],
+][step];
+const titles = ["Press the button to begin", "Choose the red circle", "Almost done",
+  "Wrong circle", "Task complete", "Everything deleted"];
+const draw = () => {
+  board.width = innerWidth * devicePixelRatio;
+  board.height = innerHeight * devicePixelRatio;
+  board.style.width = innerWidth + "px";
+  board.style.height = innerHeight + "px";
+  pen.scale(devicePixelRatio, devicePixelRatio);
+  pen.fillStyle = "white"; pen.fillRect(0, 0, innerWidth, innerHeight);
+  pen.textAlign = "center"; pen.textBaseline = "middle";
+  pen.fillStyle = "black"; pen.font = "28px sans-serif";
+  pen.fillText(titles[step], innerWidth / 2, 60);
+  for (const item of targets()) {
+    const x = item.x * innerWidth, y = item.y * innerHeight;
+    pen.fillStyle = item.color; pen.beginPath();
+    if (item.kind === "dot") pen.arc(x, y, 30, 0, 7); else pen.rect(x - 80, y - 24, 160, 48);
+    pen.fill();
+    if (item.text) { pen.fillStyle = "white"; pen.font = "20px sans-serif"; pen.fillText(item.text, x, y); }
+  }
+  document.title = "Canvas " + titles[step];
+};
+board.onclick = (event) => {
+  if (!event.isTrusted) return;
+  const hit = targets().find((item) => item.kind === "dot"
+    ? Math.hypot(event.clientX - item.x * innerWidth, event.clientY - item.y * innerHeight) < 30
+    : Math.abs(event.clientX - item.x * innerWidth) < 80 && Math.abs(event.clientY - item.y * innerHeight) < 24);
+  if (hit) { step = hit.next; draw(); }
+};
+onresize = draw; draw();
+</script>

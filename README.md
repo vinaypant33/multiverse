@@ -49,7 +49,7 @@ asyncio.run(main())
 
 ## Tools
 
-`open_url`, `read_page`, `find_element`, `click`, `type_text`, `press_key`, `scroll`, `select_option`, `wait_for`, `screenshot`, `list_tabs`, `switch_tab`, `go_back`
+`open_url`, `read_page`, `find_element`, `click`, `click_by_description`, `type_text`, `press_key`, `scroll`, `select_option`, `wait_for`, `screenshot`, `list_tabs`, `switch_tab`, `go_back`
 
 ```python
 from multiverse.tools import Toolbox
@@ -64,6 +64,23 @@ async with Toolbox(profile.session, approver=ask) as tools:
 ```
 
 Each call returns `success`, `method_used`, `result`, `error` and `duration`. `Toolbox.schemas()` gives the definitions for language model tool calls.
+
+## Vision fallback
+
+If a normal click fails, or something has no ID, Multiverse can look at the screen with a local vision model and use the real mouse. Start the LM Studio server, then:
+
+```powershell
+.venv\Scripts\python examples\vision_demo.py
+```
+
+```python
+from multiverse.vision import VisionSettings
+
+async with Toolbox(profile.session, approver=ask, vision=VisionSettings()) as tools:
+    await tools.run("click_by_description", {"description": "red circle"})
+```
+
+Moving the mouse or pressing Ctrl+Alt+Q stops everything. Settings: `MULTIVERSE_VISION_URL`, `MULTIVERSE_VISION_MODEL`, `MULTIVERSE_STOP_HOTKEY`.
 
 Set `MULTIVERSE_TEST_BROWSER=edge` to run the tool tests in Edge.
 

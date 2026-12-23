@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ConfigDict
 
+from multiverse.errors import ToolError
 from multiverse.safety import ApprovalRequest
 
 if TYPE_CHECKING:
@@ -29,7 +30,7 @@ class ToolFailure:
 @dataclass(frozen=True)
 class ToolResult:
     success: bool
-    method_used: str  # "cdp", or "none" if nothing was attempted
+    method_used: str  # "cdp", "vision", or "none" if nothing was attempted
     result: dict[str, Any] | None
     error: ToolFailure | None
     duration: float  # seconds
@@ -46,6 +47,10 @@ class Tool:
     run: Callable[[ToolContext, Any], Awaitable[dict[str, Any]]]
     # Returns a request if the user must approve this call first.
     check: Callable[[ToolContext, Any], Awaitable[ApprovalRequest | None]] | None = None
+    # Method 2, used if run fails with one of these codes. The last argument
+    # says whether the user has already approved this call.
+    fallback: Callable[[ToolContext, Any, ToolError, bool], Awaitable[dict[str, Any]]] | None = None
+    fallback_codes: frozenset[str] = frozenset()
 
     def schema(self) -> dict[str, Any]:
         """The definition in the format used for language model tool calls."""

@@ -9,7 +9,7 @@ from pydantic import Field
 
 from multiverse.errors import ToolError
 from multiverse.tools.base import Arguments, Tool
-from multiverse.tools.context import ToolContext
+from multiverse.tools.context import ElementRef, ToolContext
 
 _PROBLEMS = {
     "gone": ("stale_element", "The field is no longer on the page. Use read_page."),
@@ -48,17 +48,23 @@ async def run(context: ToolContext, arguments: TypeText) -> dict[str, Any]:
     if ready["status"] in _PROBLEMS:
         raise ToolError(*_PROBLEMS[ready["status"]])
     if ready["status"] == "ready":
+        if ready["limit"] and len(ready["expected"]) > ready["limit"]:
+            raise ToolError("too_long", f"The field takes at most {ready['limit']} characters.")
         if arguments.text:
             await ref.page.insert_text(arguments.text)
         elif arguments.clear and ready["had_text"]:
             await ref.page.key("Backspace", "Backspace", 8)
+    return await verify(context, ref, ready["expected"])
+
+
+async def verify(context: ToolContext, ref: ElementRef, expected: str) -> dict[str, Any]:
     actual = ""
     for _ in range(10):
         value = await context.call(ref, "read_value")
         if value is None:
             raise ToolError("not_verified", "The field disappeared after typing.")
         actual = value["value"]
-        if same_text(actual, ready["expected"]):
+        if same_text(actual, expected):
             return {"field": ref.name, "value": actual[:200]}
         await asyncio.sleep(0.05)
     raise ToolError(
@@ -66,4 +72,24 @@ async def run(context: ToolContext, arguments: TypeText) -> dict[str, Any]:
     )
 
 
-TOOL = Tool("type_text", "Type text into a field by its ID. Does not press Enter.", TypeText, run)
+async def look_and_type(
+    context: ToolContext, arguments: TypeText, reason: ToolError, approved: bool
+) -> dict[str, Any]:
+    if not arguments.clear:
+        raise reason  # the first attempt may have added part of the text already
+    ref = await context.element(arguments.element_id)
+    if (await context.inspect(ref))["secret"]:
+        raise ToolError(*_PROBLEMS["secret"])
+    await context.vision.type_text(context, ref, arguments.text, reason)
+    return await verify(context, ref, arguments.text)
+
+
+TOOL = Tool(
+    "type_text",
+    "Type text into a field by its ID. Does not press Enter.",
+    TypeText,
+    run,
+    None,
+    look_and_type,
+    frozenset({"not_verified", "not_ready"}),
+)

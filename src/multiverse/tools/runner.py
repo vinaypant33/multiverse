@@ -22,11 +22,14 @@ from multiverse.errors import (
     NavigationError,
     StoppedError,
     ToolError,
+    VisionError,
 )
 from multiverse.safety import Approver, SafetyGate, StopController
 from multiverse.tools.base import ToolFailure, ToolResult
 from multiverse.tools.context import ToolContext
 from multiverse.tools.registry import TOOLS
+from multiverse.vision.fallback import VisionFallback
+from multiverse.vision.settings import VisionSettings
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +39,7 @@ _ERROR_CODES: tuple[tuple[type[MultiverseError], str], ...] = (
     (CdpTimeoutError, "timeout"),
     (NavigationError, "navigation_failed"),
     (FrameGoneError, "page_changed"),
+    (VisionError, "vision_unavailable"),
 )
 
 
@@ -44,6 +48,9 @@ class Toolbox:
 
     approver is asked before anything is sent, submitted, bought or deleted.
     Without one, those actions are refused.
+
+    vision turns on Method 2: if a normal action does not work, the real mouse
+    is used. It needs "async with", which also starts the stop hotkey.
     """
 
     def __init__(
@@ -53,10 +60,16 @@ class Toolbox:
         approver: Approver | None = None,
         stop: StopController | None = None,
         screenshots: Path | None = None,
+        vision: VisionSettings | VisionFallback | None = None,
+        fallback_log: Path | None = None,
     ) -> None:
         self.stop = stop or StopController()
+        if isinstance(vision, VisionSettings):
+            log_file = fallback_log or data_dir() / "logs" / "fallbacks.jsonl"
+            vision = VisionFallback(vision, self.stop, log_file)
+        self._vision = vision
         self._context = ToolContext(
-            session, SafetyGate(approver), screenshots or data_dir() / "screenshots"
+            session, SafetyGate(approver), screenshots or data_dir() / "screenshots", vision
         )
         self._one_at_a_time = asyncio.Lock()
 
@@ -90,12 +103,20 @@ class Toolbox:
 
         async def work() -> dict[str, Any]:
             nonlocal method
+            approved = False
             if tool.check is not None:
                 request = await tool.check(self._context, values)
                 if request is not None:
                     await self._context.gate.require(request)
+                    approved = True
             method = "cdp"
-            return await tool.run(self._context, values)
+            try:
+                return await tool.run(self._context, values)
+            except ToolError as error:
+                if self._vision is None or error.code not in tool.fallback_codes:
+                    raise
+                method = "vision"
+                return await tool.fallback(self._context, values, error, approved)
 
         async with self._one_at_a_time:
             try:
@@ -110,10 +131,14 @@ class Toolbox:
                 return failed("internal", "The tool failed unexpectedly.", method)
         return ToolResult(True, method, result, None, round(time.perf_counter() - started, 3))
 
-    def close(self) -> None:
+    async def close(self) -> None:
         self._context.close()
+        if self._vision is not None:
+            await self._vision.close()
 
     async def __aenter__(self) -> Toolbox:
+        if self._vision is not None:
+            self._vision.start()
         return self
 
     async def __aexit__(
@@ -122,4 +147,4 @@ class Toolbox:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        self.close()
+        await self.close()
