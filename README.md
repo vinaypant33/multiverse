@@ -19,7 +19,7 @@
   </picture>
 </p>
 
-Webhand controls the Chrome or Edge you already have. Write "add the cheapest desk lamp to my cart", and a small local model works through the page step by step. Before it sends, buys or deletes anything, it stops and asks you.
+Webhand controls the Chrome or Edge you already have. Write "add the Red Mug and the Steel Bottle to the cart", and a small local model works through the page step by step. Before it sends, buys or deletes anything, it stops and asks you.
 
 ## What you get
 
