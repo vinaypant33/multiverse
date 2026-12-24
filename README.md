@@ -9,10 +9,10 @@ A Python library that controls the Chrome or Edge you already have. Read pages, 
 
 ## Install
 
-You need Windows, Python 3.11 or newer, Chrome or Edge, and [Git](https://git-scm.com).
+You need Windows, Python 3.11 or newer, and Chrome or Edge.
 
 ```powershell
-pip install "webhand @ git+https://github.com/vinaypant33/webhand.git"
+pip install webhand
 ```
 
 ## First program

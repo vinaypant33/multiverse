@@ -20,10 +20,10 @@ You need Windows, Python 3.11 or newer, and Chrome or Edge. Open PowerShell in a
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\python -m pip install "webhand @ git+https://github.com/vinaypant33/webhand.git"
+.venv\Scripts\python -m pip install webhand
 ```
 
-This installs Webhand from GitHub and needs [Git](https://git-scm.com). Save each program below as a file, for example `first.py`, and run it like this:
+Save each program below as a file, for example `first.py`, and run it like this:
 
 ```powershell
 .venv\Scripts\python first.py
