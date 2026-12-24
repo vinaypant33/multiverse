@@ -74,5 +74,13 @@ class ToolError(MultiverseError):
         self.code = code
 
 
-class VisionError(MultiverseError):
+class ModelError(MultiverseError):
+    """The local model is not available or gave no usable answer."""
+
+
+class VisionError(ModelError):
     """The vision model or real mouse control is not available."""
+
+
+class VoiceError(MultiverseError):
+    """The microphone, speech recognition or the voice is not available."""

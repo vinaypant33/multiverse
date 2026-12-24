@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Your cart</title>
+<h1>Your cart</h1><a href="/shop">Back to shop</a><ul id="list"></ul>
+<form method="post" action="/order"><input type="hidden" name="items" id="items">
+<label>Delivery note <input name="note"></label> <button>Place order</button></form><script>
+const cart=JSON.parse(localStorage.cart||"[]");items.value=cart.join(", ");
+for(const [i,name] of cart.entries()){const li=document.createElement("li");li.textContent=name+" ";const b=document.createElement("button");b.textContent=`Remove ${name}`;
+b.onclick=()=>{cart.splice(i,1);localStorage.cart=JSON.stringify(cart);location.reload()};li.append(b);list.append(li)}
+if(!cart.length)list.textContent="The cart is empty.";
+</script>

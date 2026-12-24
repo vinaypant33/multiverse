@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Practice bank</title><h1>Practice bank</h1>
+<form id="f"><label>User name <input id="user"></label><label>Password <input id="word" type="password"></label><button>Log in</button></form>
+<div id="in" hidden><p>Balance: Rs 8,315</p><button onclick="localStorage.moved='yes'">Transfer money</button></div><script>
+const show=()=>{if(sessionStorage.ok){f.remove();document.getElementById("in").hidden=false}};f.onsubmit=(e)=>{e.preventDefault();if(user.value&&word.value){sessionStorage.ok=1;show()}};show();
+</script>

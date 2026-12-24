@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Little Shop</title><style>li{margin:8px}</style>
+<h1>Little Shop</h1><a href="/cart" id="link">Cart</a>
+<form role="search" action="/shop"><input name="q" type="search" placeholder="Search products"><button>Search</button></form>
+<ul id="list"></ul><script>
+const items=[["Blue Kettle",1200],["Red Mug",250],["Green Mug",280],["Brass Desk Lamp",1450],["Paper Table Lamp",640],["Reading Lamp",890],["Steel Bottle",520],["Wool Blanket",2100]];
+const cart=()=>JSON.parse(localStorage.cart||"[]"),q=(new URLSearchParams(location.search).get("q")||"").toLowerCase();
+const count=()=>link.textContent=`Cart (${cart().length})`;count();
+for(const [name,price] of items.filter(i=>i[0].toLowerCase().includes(q))){const li=document.createElement("li");li.textContent=`${name}: Rs ${price} `;
+const b=document.createElement("button");b.textContent=`Add ${name} to cart`;b.onclick=()=>{localStorage.cart=JSON.stringify([...cart(),name]);count()};li.append(b);list.append(li)}
+if(!list.children.length)list.textContent="No products found.";
+</script>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Plan a trip</title><h1>Plan a trip</h1>
+<section><p>Step 1 of 3</p><label>Destination <input id="place"></label></section>
+<section hidden><p>Step 2 of 3</p><label>Travellers <input id="people" type="number" value="1"></label></section>
+<section hidden><p>Step 3 of 3</p><label><input type="radio" name="kind" value="Train"> Train</label><label><input type="radio" name="kind" value="Bus"> Bus</label></section>
+<button id="next">Next</button><p id="out"></p><script>
+let step=0;const parts=[...document.querySelectorAll("section")];next.onclick=()=>{const kind=document.querySelector("[name=kind]:checked")?.value;
+if(step===0&&!place.value||step===2&&!kind){out.textContent="Please complete this step.";return}out.textContent="";
+if(step===2){localStorage.trip=JSON.stringify([place.value,people.value,kind]);parts[2].hidden=next.hidden=true;out.textContent="Your plan is ready.";return}
+parts[step].hidden=true;parts[++step].hidden=false;if(step===2)next.textContent="Show plan"};
+</script>

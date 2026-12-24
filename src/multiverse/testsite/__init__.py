@@ -10,11 +10,21 @@ from types import TracebackType
 from urllib.parse import parse_qs, urlsplit
 
 
+# Ports that Chrome and Edge refuse to open, because other services use them.
+_REFUSED_PORTS = {
+    1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, *range(6665, 6670), 6679,
+    6697, 10080,
+}
+
+
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
+        while self.server_port in _REFUSED_PORTS:
+            self.server_close()
+            super().__init__(("127.0.0.1", 0), _Handler)
         self.submissions: list[dict[str, str]] = []
 
 

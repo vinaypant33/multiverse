@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>To-do list</title>
+<h1>To-do list</h1><form onsubmit="event.preventDefault();if(text.value){items.push([text.value,false]);text.value='';draw()}"><input id="text" placeholder="New task"><button>Add task</button></form><ul id="list"></ul><script>
+const items=JSON.parse(localStorage.todo||'[["Call plumber",false],["Pay rent",false],["Old idea",false]]');
+const draw=()=>{localStorage.todo=JSON.stringify(items);list.textContent="";items.forEach((item,i)=>{const li=document.createElement("li"),l=document.createElement("label"),c=document.createElement("input"),b=document.createElement("button");
+c.type="checkbox";c.checked=item[1];c.onchange=()=>{item[1]=c.checked;draw()};l.append(c," "+item[0]);b.textContent=`Delete ${item[0]}`;b.onclick=()=>{items.splice(i,1);draw()};li.append(l," ",b);list.append(li)})};draw();
+</script>

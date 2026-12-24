@@ -186,6 +186,10 @@ class ProfileManager:
         self._open[name.lower()] = profile
         return profile
 
+    def opened(self) -> tuple[OpenProfile, ...]:
+        """The profiles that this manager opened and that are still open."""
+        return tuple(profile for profile in self._open.values() if profile.is_open)
+
     async def close(self, name: str) -> None:
         """Close a profile opened by this manager. Closing twice is harmless."""
         self._folder(name)

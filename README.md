@@ -1,13 +1,80 @@
 # multiverse
 
-A Python library, and later a desktop app, that lets small local language models control a real Chrome or Edge browser. Work in progress: see [PROGRESS.md](PROGRESS.md) and the [architecture](docs/ARCHITECTURE.md).
+A Python library and desktop app that lets small local language models control a real Chrome or Edge browser, by text, voice or code. Everything runs on your computer. What works and what does not yet: see [PROGRESS.md](PROGRESS.md) and the [architecture](docs/ARCHITECTURE.md).
 
 ## Setup (Windows, Python 3.11+)
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pip install -e ".[dev,voice,app]"
 ```
+
+You also need [LM Studio](https://lmstudio.ai) with `qwen/qwen3-vl-8b` (about 8 GB of graphics memory) and its local server turned on. For voice, download the speech models once (about 2.5 GB). After that nothing needs the internet:
+
+```powershell
+.venv\Scripts\python -m multiverse.voice.models small turbo
+```
+
+## Desktop app
+
+```powershell
+.venv\Scripts\python -m multiverse.app
+```
+
+| Screen | What it does |
+|---|---|
+| Agent | Start, pause and stop a task; answer approval questions |
+| Voice | Turn voice on, correct what was understood |
+| History | Every task from the app, voice and other programs |
+| Profiles | Separate browsers with their own logins |
+| Learning | Examples, demonstrations, and testing a new model |
+| Settings | Model, limits, hotkeys, voice, access for other programs |
+
+## Voice
+
+Press Ctrl+Alt+Space in any program and speak English, Hindi or Hinglish. The text is shown for 3 seconds so that you can correct it. During a spoken task these words work without the language model:
+
+| | English | Hindi |
+|---|---|---|
+| Stop | stop | रुको, रुक जाओ, बस करो |
+| Pause, continue | pause, continue | एक मिनट, आगे बढ़ो |
+| Back, repeat | go back, repeat that | वापस जाओ, फिर से बोलो |
+
+Before anything is sent, bought or deleted, the details are read out and only a clear yes counts. Never say passwords. The status bar shows when the microphone is on.
+
+Computer-made voices are a poor test for short Hindi words. Measure with your own voice:
+
+```powershell
+.venv\Scripts\python -m tests.voice_benchmark --record
+```
+
+```powershell
+.venv\Scripts\python -m tests.voice_benchmark --mine
+```
+
+## Other programs, such as Worktown
+
+Turn on "Allow other programs" in the settings. The address is `http://127.0.0.1:18230`. Every request needs `Authorization: Bearer <token>`; the token is in `%USERPROFILE%\.multiverse\api_token.txt`. A program with the token can start tasks and answer approval questions, so only give it to programs you trust.
+
+| Request | Purpose |
+|---|---|
+| `POST /tasks` with `goal`, and optionally `url`, `profile`, `source` | Start a task; returns `task_id` |
+| `GET /tasks/{id}` | Status, steps, result and open questions |
+| `POST /tasks/{id}/stop` | Stop it |
+| `GET /approvals` | Everything that waits for an answer |
+| `POST /approvals/{id}` with `{"allow": true}` or `{"answer": "text"}` | Answer |
+
+A complete example without extra packages: [examples/worktown_call.py](examples/worktown_call.py)
+
+```powershell
+.venv\Scripts\python examples\worktown_call.py
+```
+
+## Learning
+
+Learning is off until you turn it on. Then each task ends with "Was this correct?", and nothing is stored before you answer. You can also record how you do a task yourself. Examples can be viewed, deleted and exported as training data.
+
+A new model is used only if it passes more of 50 fixed tasks than the current one and does nothing without asking. One click goes back. Training itself is not included yet; see [PROGRESS.md](PROGRESS.md).
 
 ## Demo
 
@@ -64,6 +131,37 @@ async with Toolbox(profile.session, approver=ask) as tools:
 ```
 
 Each call returns `success`, `method_used`, `result`, `error` and `duration`. `Toolbox.schemas()` gives the definitions for language model tool calls.
+
+## Agent
+
+Start the LM Studio server, then give a goal in English, Hindi or Hinglish:
+
+```powershell
+.venv\Scripts\python -m multiverse --url https://example.com "What is this page about?"
+```
+
+Without a goal it asks for one, and keeps asking for the next. `--vision` also allows the real mouse. It asks you before it sends, submits, buys or deletes anything; only `yes` allows it. Logins and CAPTCHAs are left to you.
+
+```python
+from multiverse import ProfileManager
+from multiverse.agent import Agent, AgentSettings
+from multiverse.tools import Toolbox
+
+async with ProfileManager() as manager:
+    profile = await manager.open("work")
+    async with Toolbox(profile.session, approver=approve) as tools:
+        async with Agent(tools, AgentSettings(max_steps=25, max_seconds=300), ask=ask) as agent:
+            result = await agent.run("Find the opening hours")
+            print(result.status, result.answer)
+```
+
+Choose another local model with `MULTIVERSE_MODEL`, or another local server with `MULTIVERSE_MODEL_URL`. The model must support tool calling.
+
+Measure the agent on local practice pages, in a hidden browser:
+
+```powershell
+.venv\Scripts\python -m tests.benchmark
+```
 
 ## Vision fallback
 

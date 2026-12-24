@@ -10,7 +10,7 @@ from multiverse.errors import ToolError
 from multiverse.safety import ApprovalRequest
 from multiverse.safety.gate import reason_to_ask_before_click
 from multiverse.tools.base import Arguments, Tool
-from multiverse.tools.context import ToolContext
+from multiverse.tools.context import ElementRef, ToolContext
 
 
 class Click(Arguments):
@@ -57,7 +57,19 @@ async def run(context: ToolContext, arguments: Click) -> dict[str, Any]:
             if after["checked"] is not wanted:
                 raise ToolError("not_changed", f"The {before['type']} did not change.")
             result["checked"] = after["checked"]
+    if before["submits"] and "navigated" not in outcome.effects:
+        problems = await form_problems(context, ref)
+        if problems:
+            listed = "; ".join(f"{item['name']}: {item['problem']}" for item in problems)
+            raise ToolError("form_incomplete", f"The form was not sent. {listed}")
     return result
+
+
+async def form_problems(context: ToolContext, ref: ElementRef) -> list[dict[str, str]]:
+    try:
+        return await context.call(ref, "form_problems")
+    except ToolError:
+        return []  # the page was replaced, so the form did its job
 
 
 async def look_and_click(

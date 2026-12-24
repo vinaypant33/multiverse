@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 import unicodedata
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -99,15 +100,19 @@ class SafetyGate:
 
     def __init__(self, approver: Approver | None = None) -> None:
         self._approver = approver
+        self.waited = 0.0  # seconds spent waiting for the user
 
     async def ask(self, request: ApprovalRequest) -> bool:
         if self._approver is None:
             return False
+        started = time.monotonic()
         try:
             async with asyncio.timeout(APPROVAL_SECONDS):
                 return await self._approver(request) is True
         except TimeoutError:
             return False
+        finally:
+            self.waited += time.monotonic() - started
 
     async def require(self, request: ApprovalRequest) -> None:
         if self._approver is None:

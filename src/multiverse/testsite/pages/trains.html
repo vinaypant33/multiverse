@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Train times</title><style>td,th{padding:4px 12px;text-align:left}</style>
+<h1>Train times</h1><label>From <select id="from"><option>Mumbai</option><option>Delhi</option><option>Pune</option></select></label>
+<label>To <select id="to"><option>Goa</option><option>Jaipur</option><option>Agra</option></select></label>
+<label>Class <select id="kind"><option>Sleeper</option><option>AC</option></select></label><button onclick="find()">Show trains</button><div id="out"></div><script>
+const find=()=>{const f=from.value,t=to.value,ac=kind.value==="AC";if(f!=="Delhi"||t!=="Jaipur"){out.textContent=`No trains from ${f} to ${t}.`;return}
+const rows=[["Ajmer Express","06:05",ac?785:310],["Pink City Mail","11:40",ac?640:365],["Desert Queen","17:50",ac?910:290]];
+out.innerHTML="<table><tr><th>Train</th><th>Departs</th><th>Price</th></tr>"+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>Rs ${r[2]}</td></tr>`).join("")+"</table>"};
+</script>

@@ -48,7 +48,8 @@ multiverse/
   pyproject.toml   README.md   PROGRESS.md
   docs/ARCHITECTURE.md
   src/multiverse/
-    config.py  errors.py  events.py
+    config.py  errors.py  privacy.py  preferences.py
+    service.py   runs tasks for the app, voice and API     Part 7
     browser/     finder, launcher, cdp, session            Part 2
     profiles/    manager, lock                             Part 2
     tools/       base, runner, registry, one file per tool Part 3
@@ -56,12 +57,14 @@ multiverse/
     safety/      gate, stop, redact                        Part 3 onwards
     vision/      client, coordinates, capture, input       Part 4
     agent/       loop, prompt, limits                      Part 5
-    voice/       listen, stopwords, speak                  Part 6
-    history/     store                                     Part 5 onwards
+    voice/       listen, words, speak, assistant           Part 6
+    history/     store                                     Part 7
     app/  api/                                             Part 7
-    learning/    collect, dataset, evaluate, registry      Part 8
-  training/      separate environment, never imported by the app
-  tests/         unit, integration, pages (local HTML)
+    learning/    store, recorder, dataset, release         Part 8
+    evaluation/  runner and the 50 held-out tasks          Part 8
+    testsite/    local practice pages
+  training/      later: separate environment, never imported by the app
+  tests/         unit, integration, benchmark, voice_benchmark
   examples/
 ```
 
@@ -97,10 +100,10 @@ Added only when their part begins.
 | 4 | `httpx` | LM Studio and other OpenAI-compatible servers |
 | 4 | `mss`, `Pillow` | Screen capture across monitors; crop and resize |
 | 6 | `faster-whisper` | Local speech recognition, usable on CPU |
-| 6 | `sounddevice`, `silero-vad` | Microphone access; detect when speech ends |
-| 6 | Kokoro (ONNX) | Proposed Hindi and English speech |
-| 7 | `PySide6` | Proposed UI: native, one Python process, global hotkeys and tray |
-| 7 | `fastapi`, `uvicorn` | Token-protected API on 127.0.0.1 |
+| 6 | `sounddevice` | Microphone access; Silero VAD, which detects the end of speech, comes with `faster-whisper` |
+| 6 | Kokoro (`kokoro-onnx`) | Hindi and English speech |
+| 7 | `PySide6` | The UI: native, one Python process, global hotkeys and tray |
+| 7 | none | The token-protected API on 127.0.0.1 uses the standard library, not `fastapi` as first proposed |
 | 8 | `torch`, `transformers`, `peft`, `trl`, `bitsandbytes` | Training only, in its own environment |
 
 Mouse, keyboard, hotkey and DPI handling use the Windows API through the standard `ctypes` module. SQLite is also in the standard library.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
@@ -56,6 +57,7 @@ class Page:
         self._child_sessions: dict[str, tuple[str, str]] = {}  # session: (frame, parent session)
         self._contexts: dict[tuple[str, str, str], int] = {}
         self._subscriptions: list[Callable[[], None]] = []
+        self._watches_user = False
 
     async def start(self) -> None:
         self._on("Page.javascriptDialogOpening", self._dialog_opened)
@@ -255,6 +257,23 @@ class Page:
                 f"The snippet '{snippet}' failed at line {details.get('lineNumber', 0) + 1}."
             )
         return outcome["result"].get("value")
+
+    async def watch_user(self, on_action: Callable[[dict[str, Any]], None]) -> None:
+        """Report clicks and typing of the user, also just before a page changes."""
+        if not self._watches_user:
+            def called(event: dict[str, Any]) -> None:
+                if event["name"] == "multiverseRecord":
+                    on_action(json.loads(event["payload"]))
+
+            self._on("Runtime.bindingCalled", called)
+            # Only the isolated world gets this function, so the page cannot call it.
+            await self.tab.send(
+                "Runtime.addBinding",
+                {"name": "multiverseRecord", "executionContextName": _WORLD},
+            )
+            self._watches_user = True
+        for frame in await self.frames():
+            await self.call(frame, "record")
 
     async def to_viewport(self, frame: Frame, x: float, y: float) -> FramePoint:
         """Convert a point inside a frame to a point in the browser tab."""

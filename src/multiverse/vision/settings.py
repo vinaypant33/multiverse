@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from ipaddress import ip_address
-from urllib.parse import urlsplit
+
+from multiverse.models import is_this_computer
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,7 @@ class VisionSettings:
     context_length: int = 4096
 
     def __post_init__(self) -> None:
-        if not _is_this_computer(self.base_url):
+        if not is_this_computer(self.base_url):
             raise ValueError("The vision model must run on this computer (localhost).")
 
     @classmethod
@@ -28,16 +28,7 @@ class VisionSettings:
             "model": "MULTIVERSE_VISION_MODEL",
             "stop_hotkey": "MULTIVERSE_STOP_HOTKEY",
         }
-        return cls(**{key: os.environ[name] for key, name in names.items() if os.environ.get(name)})
-
-
-def _is_this_computer(url: str) -> bool:
-    parts = urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname:
-        return False
-    if parts.hostname == "localhost":
-        return True
-    try:
-        return ip_address(parts.hostname).is_loopback
-    except ValueError:
-        return False
+        # One model for everything, unless a separate vision model is chosen.
+        values = {"model": os.environ.get("MULTIVERSE_MODEL")}
+        values |= {key: os.environ[name] for key, name in names.items() if os.environ.get(name)}
+        return cls(**{key: value for key, value in values.items() if value})

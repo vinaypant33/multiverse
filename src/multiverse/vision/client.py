@@ -15,7 +15,8 @@ import httpx
 from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
 
-from multiverse.errors import VisionError
+from multiverse.errors import ModelError, VisionError
+from multiverse.models import ModelServer
 from multiverse.vision.geometry import GRID, fit_for_model
 from multiverse.vision.settings import VisionSettings
 
@@ -74,50 +75,20 @@ class VisionClient:
     def __init__(
         self, settings: VisionSettings, transport: httpx.AsyncBaseTransport | None = None
     ) -> None:
-        self._settings = settings
-        self._http = httpx.AsyncClient(transport=transport, trust_env=False)
-        self._root = settings.base_url.rstrip("/").removesuffix("/v1")
-        self._loaded_by_us: str | None = None
+        self._server = ModelServer(
+            settings.base_url,
+            settings.model,
+            context_length=settings.context_length,
+            request_timeout=settings.request_timeout,
+            load_timeout=settings.load_timeout,
+            transport=transport,
+        )
 
     async def ensure_loaded(self) -> None:
-        """Load the model in LM Studio first.
-
-        LM Studio can hang when a normal request has to load the model, so it
-        is loaded explicitly. Other servers do not offer this and are skipped.
-        """
         try:
-            response = await self._http.get(f"{self._root}/api/v1/models", timeout=10)
-        except httpx.HTTPError as error:
-            raise VisionError(
-                "The vision model server is not running. Start the server in LM Studio."
-            ) from error
-        if response.status_code != 200:
-            return
-        try:
-            models = response.json()["models"]
-            wanted = self._settings.model
-            for model in models:
-                if any(item.get("id") == wanted for item in model["loaded_instances"]):
-                    return
-            known = any(model["key"] == wanted for model in models)
-        except (ValueError, KeyError, TypeError):
-            return  # a different server that happens to use the same address
-        if not known:
-            raise VisionError(f"LM Studio does not have the model '{wanted}'.")
-        logger.info("Loading the vision model.")
-        try:
-            answer = await self._http.post(
-                f"{self._root}/api/v1/models/load",
-                json={"model": wanted, "context_length": self._settings.context_length},
-                timeout=self._settings.load_timeout,
-            )
-        except httpx.TimeoutException as error:
-            raise VisionError("LM Studio did not load the vision model in time.") from error
-        except httpx.HTTPError as error:
-            raise VisionError("LM Studio could not load the vision model.") from error
-        if answer.status_code != 200:
-            raise VisionError("LM Studio could not load the vision model. It may need more memory.")
-        self._loaded_by_us = answer.json().get("instance_id", wanted)
+            await self._server.ensure_loaded()
+        except ModelError as error:
+            raise VisionError(str(error)) from error
 
     async def locate(
         self, image: Image.Image, target: str, wrong: list[tuple[float, float]]
@@ -160,51 +131,23 @@ class VisionClient:
             return False
 
     async def _ask(self, question: str, image: Image.Image, answer_format: dict[str, Any]) -> str:
-        body = {
-            "model": self._settings.model,
-            "temperature": 0,
-            "max_tokens": 200,
-            "response_format": answer_format,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": await asyncio.to_thread(_encode, image)},
-                        },
-                        {"type": "text", "text": question},
-                    ],
-                }
-            ],
-        }
+        picture = await asyncio.to_thread(_encode, image)
+        content = [
+            {"type": "image_url", "image_url": {"url": picture}},
+            {"type": "text", "text": question},
+        ]
         try:
-            response = await self._http.post(
-                f"{self._settings.base_url.rstrip('/')}/chat/completions",
-                json=body,
-                timeout=self._settings.request_timeout,
+            message = await self._server.chat(
+                [{"role": "user", "content": content}],
+                max_tokens=200,
+                response_format=answer_format,
             )
-            response.raise_for_status()
-            return response.json()["choices"][0]["message"]["content"] or ""
-        except httpx.TimeoutException as error:
-            raise VisionError("The vision model did not answer in time.") from error
-        except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:
-            raise VisionError("The vision model request failed.") from error
+        except ModelError as error:
+            raise VisionError(str(error)) from error
+        return message.get("content") or ""
 
     async def close(self) -> None:
-        """Free the memory again if this client loaded the model."""
-        try:
-            if self._loaded_by_us:
-                await self._http.post(
-                    f"{self._root}/api/v1/models/unload",
-                    json={"instance_id": self._loaded_by_us},
-                    timeout=20,
-                )
-        except httpx.HTTPError:
-            logger.warning("The vision model could not be unloaded.")
-        finally:
-            self._loaded_by_us = None
-            await self._http.aclose()
+        await self._server.close()
 
     async def __aenter__(self) -> VisionClient:
         return self

@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Settings</title>
+<h1>Settings</h1><div role="tablist"><button role="tab" onclick="show('general')">General</button><button role="tab" onclick="show('alerts')">Notifications</button><button role="tab" onclick="show('account')">Account</button></div>
+<section id="general"><label>Language <select id="language"><option>English</option><option>Hindi</option><option>Nepali</option></select></label></section>
+<section id="alerts" hidden><label><input type="checkbox" id="email" checked> Email notifications</label><br><label><input type="checkbox" id="sound" checked> Sound</label></section>
+<section id="account" hidden><button onclick="localStorage.deleted='yes';out.textContent='Account deleted'">Delete account</button></section>
+<button onclick="localStorage.settings=JSON.stringify({language:language.value,email:email.checked,sound:sound.checked});out.textContent='Settings saved'">Save settings</button><p id="out"></p>
+<script>const show=(id)=>{for(const s of document.querySelectorAll("section"))s.hidden=s.id!==id}</script>

@@ -151,6 +151,7 @@ function () {
       info.options = [...control.options].slice(0, 12).map((option) => clean(option.label, 40));
       if (control.options.length > 12) info.more_options = control.options.length - 12;
     }
+    if (control.required) info.required = true;
     const checked = checkedOf(element);
     if (checked !== null) info.checked = checked;
     if (control.hasAttribute("aria-expanded")) {
