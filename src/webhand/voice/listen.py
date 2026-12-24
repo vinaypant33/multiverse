@@ -52,7 +52,7 @@ class Microphone:
         try:
             import sounddevice
         except (ImportError, OSError) as error:
-            raise VoiceError("The microphone needs the voice packages of Webhand.") from error
+            raise VoiceError("The microphone needs more packages: pip install \"webhand[voice]\"") from error
         loop = asyncio.get_running_loop()
         self._blocks = asyncio.Queue(maxsize=400)
         blocks = self._blocks
@@ -113,7 +113,7 @@ class SpeechDetector:
         try:
             from faster_whisper.vad import get_vad_model
         except ImportError as error:
-            raise VoiceError("Voice control needs the voice packages of Webhand.") from error
+            raise VoiceError("Voice control needs more packages: pip install \"webhand[voice]\"") from error
         self._model = get_vad_model()
         self._recent: collections.deque[NDArray[np.float32]] = collections.deque(
             maxlen=_CONTEXT_BLOCKS
@@ -159,7 +159,7 @@ class _Model:
             from faster_whisper import WhisperModel
             from faster_whisper.tokenizer import Tokenizer
         except ImportError as error:
-            raise VoiceError("Voice control needs the voice packages of Webhand.") from error
+            raise VoiceError("Voice control needs more packages: pip install \"webhand[voice]\"") from error
         self._model = WhisperModel(
             str(folder), device="cpu", compute_type="int8", cpu_threads=threads
         )

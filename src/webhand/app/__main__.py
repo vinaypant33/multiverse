@@ -13,7 +13,7 @@ def main() -> None:
         from PySide6.QtCore import QLockFile
         from PySide6.QtWidgets import QApplication, QMessageBox
     except ImportError:
-        sys.exit('The app needs one more package: pip install -e ".[app]"')
+        sys.exit('The app needs one more package: pip install "webhand[app]"')
     from webhand.app.engine import Engine
     from webhand.app.style import apply_style
     from webhand.app.window import MainWindow

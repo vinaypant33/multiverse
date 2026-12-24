@@ -93,7 +93,8 @@ Decisions: PySide6. The API uses the standard library instead of FastAPI, needs 
 - Real clicks were exact on all four monitors, including one at 150% scaling and negative coordinates. Real typing (English, Hindi, emoji) and the stop hotkey work.
 - 9 tests cover the fallback rules with a scripted model, without the real mouse.
 - Found by testing and fixed: the model denied seeing targets without text until the question was reworded. The new wording was right in 8 of 8 trial questions, 3 of them about missing targets.
-- **Not tested:** a person moving the mouse by hand to stop an action, and loading the model through Webhand itself, because LM Studio already had it loaded.
+- **Not tested:** loading the model through Webhand itself, because LM Studio already had it loaded.
+- Run again on 2026-12-24 after the rename: the 4 real mouse and keyboard tests pass, with exact clicks on all four monitors. Several earlier attempts stopped with "You used the mouse" while the mouse was in use, as intended. The test with the real model was not run again, because another model filled the graphics memory.
 
 Decisions:
 - At most 3 attempts. An approved action is clicked once only. A known element must be hit exactly.
@@ -102,6 +103,11 @@ Decisions:
 - The reason for each fallback is logged in `logs/fallbacks.jsonl`, without page text.
 
 Real-mouse tests only run when asked for: set `WEBHAND_REAL_MOUSE=1`, and `WEBHAND_REAL_MODEL=1` for the model test.
+
+## PyPI package (2026-12-24)
+- Version 0.1.0 under the MIT licence is built and passes the PyPI check. It is **not uploaded yet**.
+- Installed from the built file in a clean Python 3.12: the library, the command and the form demo work. The app and voice parts were checked with the packages already on this PC; a full new download of them was not tried.
+- To build again: `python -m build`, then `python -m twine check dist/*`.
 
 ## Known limits
 - Private fields are recognised by type, label and name. A site that labels them unusually could be missed.

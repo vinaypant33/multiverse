@@ -261,7 +261,7 @@ class Engine(QObject):
             self.voice_state.emit("off")
             if isinstance(error, ImportError):
                 raise WebhandError(
-                    'Voice needs extra packages: pip install -e ".[voice]"'
+                    'Voice needs extra packages: pip install "webhand[voice]"'
                 ) from error
             raise
         self._listening = asyncio.create_task(self._listen())

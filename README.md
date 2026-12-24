@@ -1,11 +1,17 @@
 # Webhand
 
-A Python library and desktop app that lets small local language models control a real Chrome or Edge browser, by text, voice or code. Everything runs on your computer. What works and what does not yet: see [PROGRESS.md](PROGRESS.md) and the [architecture](docs/ARCHITECTURE.md).
+A Python library and desktop app that lets small local language models control a real Chrome or Edge browser, by text, voice or code. Everything runs on your computer. What works and what does not yet: see [PROGRESS.md](https://github.com/vinaypant33/webhand/blob/main/PROGRESS.md) and the [architecture](https://github.com/vinaypant33/webhand/blob/main/docs/ARCHITECTURE.md).
 
 ## Setup (Windows, Python 3.11+)
 
 ```powershell
 py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install "webhand[app,voice]"
+```
+
+Leave out `[app,voice]` if you only want the Python library. To work on the code, or to run the demos and tests below, download the repository and install from its folder instead:
+
+```powershell
 .venv\Scripts\python -m pip install -e ".[dev,voice,app]"
 ```
 
@@ -64,7 +70,7 @@ Turn on "Allow other programs" in the settings. The address is `http://127.0.0.1
 | `GET /approvals` | Everything that waits for an answer |
 | `POST /approvals/{id}` with `{"allow": true}` or `{"answer": "text"}` | Answer |
 
-A complete example without extra packages: [examples/worktown_call.py](examples/worktown_call.py)
+A complete example without extra packages: [examples/worktown_call.py](https://github.com/vinaypant33/webhand/blob/main/examples/worktown_call.py)
 
 ```powershell
 .venv\Scripts\python examples\worktown_call.py
@@ -74,7 +80,7 @@ A complete example without extra packages: [examples/worktown_call.py](examples/
 
 Learning is off until you turn it on. Then each task ends with "Was this correct?", and nothing is stored before you answer. You can also record how you do a task yourself. Examples can be viewed, deleted and exported as training data.
 
-A new model is used only if it passes more of 50 fixed tasks than the current one and does nothing without asking. One click goes back. Training itself is not included yet; see [PROGRESS.md](PROGRESS.md).
+A new model is used only if it passes more of 50 fixed tasks than the current one and does nothing without asking. One click goes back. Training itself is not included yet; see [PROGRESS.md](https://github.com/vinaypant33/webhand/blob/main/PROGRESS.md).
 
 ## Demos
 
@@ -182,3 +188,7 @@ Moving the mouse or pressing Ctrl+Alt+Q stops everything. Settings: `WEBHAND_VIS
 Set `WEBHAND_TEST_BROWSER=edge` to run the tool tests in Edge.
 
 Profiles contain login data. They are stored in `%USERPROFILE%\.webhand`, outside this folder.
+
+## Licence
+
+[MIT](https://github.com/vinaypant33/webhand/blob/main/LICENSE). The voice and app packages are separate and have their own licences; one voice dependency, `phonemizer`, uses GPL-3.0.

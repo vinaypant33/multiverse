@@ -32,7 +32,7 @@ class Speaker:
         try:
             from kokoro_onnx import Kokoro
         except ImportError as error:
-            raise VoiceError("Voice control needs the voice packages of Webhand.") from error
+            raise VoiceError("Voice control needs more packages: pip install \"webhand[voice]\"") from error
         self._settings = settings
         self._kokoro = Kokoro(str(model), str(voices))
         self._stop = threading.Event()
