@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+from webhand.models import is_this_computer
+
+
+@dataclass(frozen=True)
+class VisionSettings:
+    base_url: str = "http://localhost:1234/v1"
+    model: str = "qwen/qwen3-vl-8b"
+    stop_hotkey: str = "Ctrl+Alt+Q"
+    request_timeout: float = 90.0
+    load_timeout: float = 120.0
+    context_length: int = 4096
+
+    def __post_init__(self) -> None:
+        if not is_this_computer(self.base_url):
+            raise ValueError("The vision model must run on this computer (localhost).")
+
+    @classmethod
+    def from_environment(cls) -> VisionSettings:
+        names = {
+            "base_url": "WEBHAND_VISION_URL",
+            "model": "WEBHAND_VISION_MODEL",
+            "stop_hotkey": "WEBHAND_STOP_HOTKEY",
+        }
+        values = {"model": os.environ.get("WEBHAND_MODEL")}
+        values |= {key: os.environ[name] for key, name in names.items() if os.environ.get(name)}
+        return cls(**{key: value for key, value in values.items() if value})

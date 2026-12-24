@@ -14,8 +14,9 @@
 | 8. Learning system | A (collect) and D (safe release) done; B (imitation) and C (reinforcement) **not started** |
 
 ## Decisions
+- The name is Webhand, because "multiverse" is already taken on PyPI. "webhand" was free there on 2026-12-24.
 - Private GitHub repository, `main` branch. Parts are built in order, with a review after each.
-- User data in `%USERPROFILE%\.multiverse\`, outside the repository.
+- User data in `%USERPROFILE%\.webhand\`, outside the repository.
 - One Qwen3-VL-8B for both agent and vision; voice models on CPU.
 - Python 3.12 for development; the code targets 3.11 and later.
 - Stop words are heard while a task is running, even with push-to-talk.
@@ -92,7 +93,7 @@ Decisions: PySide6. The API uses the standard library instead of FastAPI, needs 
 - Real clicks were exact on all four monitors, including one at 150% scaling and negative coordinates. Real typing (English, Hindi, emoji) and the stop hotkey work.
 - 9 tests cover the fallback rules with a scripted model, without the real mouse.
 - Found by testing and fixed: the model denied seeing targets without text until the question was reworded. The new wording was right in 8 of 8 trial questions, 3 of them about missing targets.
-- **Not tested:** a person moving the mouse by hand to stop an action, and loading the model through Multiverse itself, because LM Studio already had it loaded.
+- **Not tested:** a person moving the mouse by hand to stop an action, and loading the model through Webhand itself, because LM Studio already had it loaded.
 
 Decisions:
 - At most 3 attempts. An approved action is clicked once only. A known element must be hit exactly.
@@ -100,7 +101,7 @@ Decisions:
 - `click_by_description` was added as a 14th tool, because things drawn on a canvas have no element ID.
 - The reason for each fallback is logged in `logs/fallbacks.jsonl`, without page text.
 
-Real-mouse tests only run when asked for: set `MULTIVERSE_REAL_MOUSE=1`, and `MULTIVERSE_REAL_MODEL=1` for the model test.
+Real-mouse tests only run when asked for: set `WEBHAND_REAL_MOUSE=1`, and `WEBHAND_REAL_MODEL=1` for the model test.
 
 ## Known limits
 - Private fields are recognised by type, label and name. A site that labels them unusually could be missed.
@@ -113,6 +114,6 @@ Real-mouse tests only run when asked for: set `MULTIVERSE_REAL_MOUSE=1`, and `MU
 - If the Python program is killed, its browser window stays open. Close that window before opening the profile again.
 - Masking works by pattern. Names, addresses and other page text stay readable in the history and in examples.
 - A demonstration does not record actions in frames from other sites.
-- LM Studio hung when loading the model on first request, so Multiverse loads it explicitly.
+- LM Studio hung when loading the model on first request, so Webhand loads it explicitly.
 - Vision needs a visible browser window and about 6 GB of graphics memory. It is much slower while other programs use the graphics card.
 - After a stop, `tools.stop.resume()` must be called before anything runs again.

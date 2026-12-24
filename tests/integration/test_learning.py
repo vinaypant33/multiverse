@@ -5,17 +5,17 @@ import sqlite3
 import httpx
 import pytest
 
-from multiverse.evaluation import Report, run_tasks
-from multiverse.evaluation.heldout import HELD_OUT
-from multiverse.errors import MultiverseError
-from multiverse.history import HistoryStore
-from multiverse.learning import Example, LearningStore
-from multiverse.learning.dataset import export, samples
-from multiverse.learning.release import ReleaseBook, decide
-from multiverse.preferences import Preferences
-from multiverse.profiles import ProfileManager
-from multiverse.service import BusyError, Service
-from multiverse.tools import Toolbox
+from webhand.evaluation import Report, run_tasks
+from webhand.evaluation.heldout import HELD_OUT
+from webhand.errors import WebhandError
+from webhand.history import HistoryStore
+from webhand.learning import Example, LearningStore
+from webhand.learning.dataset import export, samples
+from webhand.learning.release import ReleaseBook, decide
+from webhand.preferences import Preferences
+from webhand.profiles import ProfileManager
+from webhand.service import BusyError, Service
+from webhand.tools import Toolbox
 
 from .test_agent_rules import DONE, Script
 
@@ -129,7 +129,7 @@ async def test_cancelled_demonstrations_leave_nothing(work):
     await work.finish_recording(None)
     assert work.learning.list() == []
     work.preferences = Preferences()
-    with pytest.raises(MultiverseError):
+    with pytest.raises(WebhandError):
         await work.start_recording("x", "agent")
     work.script.calls = [DONE]
     work.start("x", "agent")
@@ -184,7 +184,7 @@ def test_only_a_better_and_safe_model_is_used(old, new, harm, switch):
 async def test_switching_and_going_back(tmp_path):
     book = ReleaseBook(tmp_path / "r.json")
     assert book.previous is None
-    with pytest.raises(MultiverseError):
+    with pytest.raises(WebhandError):
         await book.compare("a", "a", None)
     book.switched("a")
     book.switched("b")
@@ -195,7 +195,7 @@ async def test_switching_and_going_back(tmp_path):
 
 @pytest.mark.browser
 async def test_the_comparison_runs_the_held_out_tasks(work, tmp_path, monkeypatch):
-    monkeypatch.setattr("multiverse.service.HELD_OUT", HELD_OUT[:2])
+    monkeypatch.setattr("webhand.service.HELD_OUT", HELD_OUT[:2])
     work.script.calls = [DONE]
     news = []
     work.watch(lambda kind, data: news.append(data["done"]) if kind == "compared" else None)

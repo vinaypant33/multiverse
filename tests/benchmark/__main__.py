@@ -7,13 +7,13 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-from multiverse.agent import AgentSettings
-from multiverse.evaluation import run_task
-from multiverse.evaluation.heldout import HELD_OUT
-from multiverse.profiles import ProfileManager
-from multiverse.safety import StopController
-from multiverse.testsite import LocalSite
-from multiverse.vision import VisionSettings
+from webhand.agent import AgentSettings
+from webhand.evaluation import run_task
+from webhand.evaluation.heldout import HELD_OUT
+from webhand.profiles import ProfileManager
+from webhand.safety import StopController
+from webhand.testsite import LocalSite
+from webhand.vision import VisionSettings
 
 from ..hidden_desktop import HiddenDesktop
 from .tasks import FRESH, TASKS

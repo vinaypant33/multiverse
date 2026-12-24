@@ -3,9 +3,9 @@ import threading
 
 import pytest
 
-from multiverse.errors import StoppedError, ToolError
-from multiverse.safety import ApprovalRequest, SafetyGate, StopController
-from multiverse.safety.gate import reason_to_ask_before_click, reason_to_ask_before_key
+from webhand.errors import StoppedError, ToolError
+from webhand.safety import ApprovalRequest, SafetyGate, StopController
+from webhand.safety.gate import reason_to_ask_before_click, reason_to_ask_before_key
 
 REQUEST = ApprovalRequest("click", "button", "why", "http://x")
 
@@ -67,7 +67,7 @@ async def test_only_a_clear_yes_counts(answer):
 
 
 async def test_no_answer_counts_as_no(monkeypatch):
-    monkeypatch.setattr("multiverse.safety.gate.APPROVAL_SECONDS", 0.05)
+    monkeypatch.setattr("webhand.safety.gate.APPROVAL_SECONDS", 0.05)
     assert await SafetyGate(lambda _: asyncio.sleep(10, True)).ask(REQUEST) is False
 
 

@@ -8,11 +8,11 @@ from dataclasses import replace
 import mss
 import pytest
 
-from multiverse.profiles import ProfileManager
-from multiverse.safety import StopController
-from multiverse.tools import Toolbox
-from multiverse.vision import VisionSettings
-from multiverse.vision.fallback import VisionFallback
+from webhand.profiles import ProfileManager
+from webhand.safety import StopController
+from webhand.tools import Toolbox
+from webhand.vision import VisionSettings
+from webhand.vision.fallback import VisionFallback
 
 from .conftest import Driver, User
 from .test_vision_logic import Model
@@ -20,7 +20,7 @@ from .test_vision_logic import Model
 pytestmark = [
     pytest.mark.browser,
     pytest.mark.real_mouse,
-    pytest.mark.skipif(os.environ.get("MULTIVERSE_REAL_MOUSE") != "1", reason="uses the real mouse"),
+    pytest.mark.skipif(os.environ.get("WEBHAND_REAL_MOUSE") != "1", reason="uses the real mouse"),
 ]
 HOTKEY = "Ctrl+Alt+F11"
 
@@ -138,7 +138,7 @@ async def test_hotkey_stops_a_running_action(desk):
     await desk.ok("read_page")
 
 
-@pytest.mark.skipif(os.environ.get("MULTIVERSE_REAL_MODEL") != "1", reason="loads the model")
+@pytest.mark.skipif(os.environ.get("WEBHAND_REAL_MODEL") != "1", reason="loads the model")
 async def test_canvas_task_with_the_real_model(site, tmp_path):
     settings, user = replace(VisionSettings.from_environment(), stop_hotkey=HOTKEY), User()
     async with ProfileManager(tmp_path) as manager:

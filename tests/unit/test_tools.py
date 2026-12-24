@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from multiverse import js
-from multiverse.tools import Toolbox
-from multiverse.tools.find_element import score
-from multiverse.tools.registry import TOOLS
-from multiverse.tools.type_text import same_text
+from webhand import js
+from webhand.tools import Toolbox
+from webhand.tools.find_element import score
+from webhand.tools.registry import TOOLS
+from webhand.tools.type_text import same_text
 
 NAMES = [
     "open_url", "read_page", "find_element", "click", "click_by_description", "type_text",

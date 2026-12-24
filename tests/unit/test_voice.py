@@ -4,13 +4,13 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from multiverse.agent import AgentResult
-from multiverse.safety import ApprovalRequest, StopController
-from multiverse.voice.assistant import VoiceAssistant
-from multiverse.voice.listen import BLOCK, Heard, Listener, SentenceEnd, once
-from multiverse.voice.settings import VoiceSettings
-from multiverse.voice.speak import readable
-from multiverse.voice.words import contains_secret, control_word, is_echo, yes_or_no
+from webhand.agent import AgentResult
+from webhand.safety import ApprovalRequest, StopController
+from webhand.voice.assistant import VoiceAssistant
+from webhand.voice.listen import BLOCK, Heard, Listener, SentenceEnd, once
+from webhand.voice.settings import VoiceSettings
+from webhand.voice.speak import readable
+from webhand.voice.words import contains_secret, control_word, is_echo, yes_or_no
 
 
 @pytest.mark.parametrize(
@@ -126,7 +126,7 @@ def connect(room, work, **settings):
 
     async def run(goal):
         room.goals.append(goal)
-        from multiverse.errors import StoppedError
+        from webhand.errors import StoppedError
 
         try:
             return await stop.run(work(assistant))
@@ -242,8 +242,8 @@ async def test_spoken_passwords_are_refused_and_not_shown(room):
 
 
 async def test_wake_word(room):
-    assistant = connect(room, answer, wake_word="multiverse")
-    room.hear("nice weather today", "Multiverse, search for shoes")
+    assistant = connect(room, answer, wake_word="webhand")
+    room.hear("nice weather today", "Webhand, search for shoes")
     await asyncio.wait_for(assistant.wait_for_wake_word(), 1)
     assert room.goals == ["search for shoes"]
 

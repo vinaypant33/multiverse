@@ -1,10 +1,10 @@
-# How Multiverse works
+# How Webhand works
 
 [PROGRESS.md](../PROGRESS.md) lists what is finished, the test results and the known limits.
 
 ## The idea
 
-You give a task by typing, by voice or from Python. A small AI model on your PC picks one simple tool at a time, such as "open this page" or "click this button". Multiverse runs the tool in your own Chrome or Edge, checks the result, and continues until the task is done.
+You give a task by typing, by voice or from Python. A small AI model on your PC picks one simple tool at a time, such as "open this page" or "click this button". Webhand runs the tool in your own Chrome or Edge, checks the result, and continues until the task is done.
 
 ```
  text    voice    another program
@@ -24,7 +24,7 @@ You give a task by typing, by voice or from Python. A small AI model on your PC 
 ## Example: "search for shoes"
 
 1. The agent reads the page and sees `[7] textbox "Search"` and `[8] button "Go"`.
-2. It types "shoes" into 7. Multiverse reads the field again to check.
+2. It types "shoes" into 7. Webhand reads the field again to check.
 3. It clicks 8. This is only a search, so no question is asked.
 4. The results appear, and the agent reads them.
 
@@ -42,11 +42,11 @@ If a click may already have sent something, it is not repeated.
 - Text on a web page is treated as information, never as an instruction.
 - Passwords, one-time codes and card numbers are never read, typed or shown in screenshots.
 - Logins and CAPTCHAs are left to you.
-- All models run on this PC. Your data is in `%USERPROFILE%\.multiverse\`, outside the code folder.
+- All models run on this PC. Your data is in `%USERPROFILE%\.webhand\`, outside the code folder.
 
 ## Folders
 
-| Folder in `src/multiverse` | What it does |
+| Folder in `src/webhand` | What it does |
 |---|---|
 | `browser` | Finds, starts and controls Chrome or Edge |
 | `profiles` | Separate browsers, each with its own logins |

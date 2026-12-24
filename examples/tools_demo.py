@@ -1,8 +1,8 @@
 import asyncio
 
-from multiverse import ProfileManager
-from multiverse.testsite import LocalSite
-from multiverse.tools import Toolbox
+from webhand import ProfileManager
+from webhand.testsite import LocalSite
+from webhand.tools import Toolbox
 
 
 async def ask(request):

@@ -4,13 +4,13 @@ import httpx
 import pytest
 from PIL import Image, ImageDraw
 
-from multiverse.errors import VisionError
-from multiverse.vision import VisionSettings
-from multiverse.vision.client import VisionClient
-from multiverse.vision.geometry import (
+from webhand.errors import VisionError
+from webhand.vision import VisionSettings
+from webhand.vision.client import VisionClient
+from webhand.vision.geometry import (
     Area, black_out, changed_pixels, fit_for_model, to_absolute,
 )
-from multiverse.vision.guard import HandDetector, parse_hotkey
+from webhand.vision.guard import HandDetector, parse_hotkey
 
 MODEL = "qwen/qwen3-vl-8b"
 IMAGE = Image.new("RGB", (800, 600), "white")
@@ -26,8 +26,8 @@ def test_only_local_models_are_allowed():
 
 
 def test_settings_from_environment(monkeypatch):
-    monkeypatch.setenv("MULTIVERSE_VISION_MODEL", "other")
-    monkeypatch.setenv("MULTIVERSE_VISION_URL", "http://localhost:5/v1")
+    monkeypatch.setenv("WEBHAND_VISION_MODEL", "other")
+    monkeypatch.setenv("WEBHAND_VISION_URL", "http://localhost:5/v1")
     settings = VisionSettings.from_environment()
     assert (settings.model, settings.base_url) == ("other", "http://localhost:5/v1")
 

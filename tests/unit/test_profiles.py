@@ -4,8 +4,8 @@ import sys
 
 import pytest
 
-from multiverse.browser.finder import BrowserKind
-from multiverse.errors import (
+from webhand.browser.finder import BrowserKind
+from webhand.errors import (
     ConfirmationRequiredError,
     InvalidProfileNameError,
     ProfileError,
@@ -13,8 +13,8 @@ from multiverse.errors import (
     ProfileInUseError,
     ProfileNotFoundError,
 )
-from multiverse.profiles import ProfileManager
-from multiverse.profiles.lock import ProfileLock
+from webhand.profiles import ProfileManager
+from webhand.profiles.lock import ProfileLock
 
 
 @pytest.fixture
@@ -77,7 +77,7 @@ def test_lock_blocks_this_process_and_others(tmp_path):
     path = tmp_path / "p.lock"
     code = (
         "import sys; from pathlib import Path; "
-        "from multiverse.profiles.lock import ProfileLock; "
+        "from webhand.profiles.lock import ProfileLock; "
         "ProfileLock(Path(sys.argv[1])).acquire()"
     )
     lock = ProfileLock(path)
@@ -126,7 +126,7 @@ async def test_delete_waits_for_files_to_be_released(manager, tmp_path):
 
 
 async def test_delete_that_stays_blocked_keeps_the_profile(manager, tmp_path, monkeypatch):
-    monkeypatch.setattr("multiverse.profiles.manager._RELEASE_SECONDS", 0.2)
+    monkeypatch.setattr("webhand.profiles.manager._RELEASE_SECONDS", 0.2)
     manager.create("held")
     with (tmp_path / "profiles" / "held" / "profile.json").open():
         with pytest.raises(ProfileError):
@@ -141,8 +141,8 @@ async def test_open_creates_a_missing_profile_only_when_asked(manager, monkeypat
     async def start(*arguments, **options):
         raise Started
 
-    monkeypatch.setattr("multiverse.profiles.manager.BrowserSession.start", start)
-    monkeypatch.setattr("multiverse.profiles.manager.find_browser", lambda kind: kind)
+    monkeypatch.setattr("webhand.profiles.manager.BrowserSession.start", start)
+    monkeypatch.setattr("webhand.profiles.manager.find_browser", lambda kind: kind)
     with pytest.raises(ProfileNotFoundError):
         await manager.open("new")
     assert manager.list() == []

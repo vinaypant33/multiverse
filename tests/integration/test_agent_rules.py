@@ -5,7 +5,7 @@ import re
 import httpx
 import pytest
 
-from multiverse.agent import Agent, AgentSettings
+from webhand.agent import Agent, AgentSettings
 
 pytestmark = pytest.mark.browser
 

@@ -5,12 +5,12 @@ from dataclasses import replace
 
 import numpy as np
 
-from multiverse.config import data_dir
-from multiverse.voice import listen
-from multiverse.voice.listen import BLOCK, RATE, Listener, Recogniser, SpeechDetector
-from multiverse.voice.settings import VoiceSettings
-from multiverse.voice.speak import Speaker
-from multiverse.voice.words import control_word, is_hindi, normal, yes_or_no
+from webhand.config import data_dir
+from webhand.voice import listen
+from webhand.voice.listen import BLOCK, RATE, Listener, Recogniser, SpeechDetector
+from webhand.voice.settings import VoiceSettings
+from webhand.voice.speak import Speaker
+from webhand.voice.words import control_word, is_hindi, normal, yes_or_no
 
 from .commands import CHAT, COMMANDS
 

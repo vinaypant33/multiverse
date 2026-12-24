@@ -3,9 +3,9 @@ import os
 
 import pytest
 
-from multiverse.profiles import ProfileManager
-from multiverse.testsite import LocalSite
-from multiverse.tools import Toolbox
+from webhand.profiles import ProfileManager
+from webhand.testsite import LocalSite
+from webhand.tools import Toolbox
 
 
 class User:
@@ -56,7 +56,7 @@ def site():
 @pytest.fixture
 async def web(site, tmp_path):
     async with ProfileManager(tmp_path) as manager:
-        manager.create("test", os.environ.get("MULTIVERSE_TEST_BROWSER", "chrome"))
+        manager.create("test", os.environ.get("WEBHAND_TEST_BROWSER", "chrome"))
         profile = await manager.open("test", headless=True)
         user = User()
         async with Toolbox(

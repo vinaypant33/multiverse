@@ -11,11 +11,11 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtWidgets import QApplication
 
-from multiverse.api import read_token
-from multiverse.app.engine import Engine
-from multiverse.app.style import apply_style
-from multiverse.app.window import MainWindow
-from multiverse.preferences import Preferences
+from webhand.api import read_token
+from webhand.app.engine import Engine
+from webhand.app.style import apply_style
+from webhand.app.window import MainWindow
+from webhand.preferences import Preferences
 
 from .test_agent_rules import DONE, Script
 
@@ -56,7 +56,7 @@ def qt():
 
 @pytest.fixture
 def app(qt, site, tmp_path, monkeypatch):
-    monkeypatch.setenv("MULTIVERSE_HOME", str(tmp_path))
+    monkeypatch.setenv("WEBHAND_HOME", str(tmp_path))
     script = Script()
     engine = Engine(Preferences(), headless=True, transport=httpx.MockTransport(script))
     window = MainWindow(engine)
@@ -131,10 +131,10 @@ def test_profiles(app, monkeypatch):
     app.until(lambda: page.close_it.isEnabled())
     page.close_it.click()
     app.until(lambda: page.open.isEnabled())
-    monkeypatch.setattr("multiverse.app.pages.confirm", lambda *_: False)
+    monkeypatch.setattr("webhand.app.pages.confirm", lambda *_: False)
     page.delete.click()
     assert page.list.rowCount() == 2
-    monkeypatch.setattr("multiverse.app.pages.confirm", lambda *_: True)
+    monkeypatch.setattr("webhand.app.pages.confirm", lambda *_: True)
     page.delete.click()
     app.until(lambda: page.list.rowCount() == 1)
     page.list.selectRow(0)
@@ -189,14 +189,14 @@ def test_learning(app, monkeypatch):
     app.until(lambda: page.list.rowCount() == 2)
     page.export.click()
     app.until(lambda: "Saved 2" in page.result.text() or "steps to" in page.result.text())
-    monkeypatch.setattr("multiverse.app.learning_page.confirm", lambda *_: True)
+    monkeypatch.setattr("webhand.app.learning_page.confirm", lambda *_: True)
     page.clear.click()
     assert page.list.rowCount() == 0
 
 
 @pytest.mark.parametrize("better", [True, False])
 def test_a_better_model_is_used_and_can_be_undone(app, better):
-    from multiverse.learning.release import Decision
+    from webhand.learning.release import Decision
 
     page, old = app.window.learning, app.engine.preferences.model
 

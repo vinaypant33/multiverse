@@ -1,0 +1,19 @@
+function (wholePage, textLimit) {
+  const mv = globalThis.webhand;
+  const all = mv.interactive();
+  const listed = wholePage ? all : all.filter(mv.isOnScreen);
+  const captcha = [...mv.walk(document)].some((element) => {
+    if (!mv.isCaptcha(element) || !mv.isVisible(element)) return false;
+    const box = element.getBoundingClientRect();
+    return box.width >= 200 && box.height >= 50;
+  });
+  return {
+    title: mv.clean(document.title),
+    elements: listed.map(mv.describe),
+    above: all.filter((element) => element.getBoundingClientRect().bottom <= 0).length,
+    below: all.filter((element) => element.getBoundingClientRect().top >= innerHeight).length,
+    text: textLimit ? mv.visibleText(textLimit, !wholePage) : "",
+    login: all.some((element) => element.type === "password"),
+    captcha,
+  };
+}

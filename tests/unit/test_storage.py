@@ -3,10 +3,10 @@ import sqlite3
 
 import pytest
 
-from multiverse.agent import AgentResult, Step
-from multiverse.history import HistoryStore
-from multiverse.preferences import Preferences
-from multiverse.privacy import hide_personal, hide_secrets
+from webhand.agent import AgentResult, Step
+from webhand.history import HistoryStore
+from webhand.preferences import Preferences
+from webhand.privacy import hide_personal, hide_secrets
 
 
 @pytest.mark.parametrize(
@@ -62,7 +62,7 @@ def test_history(tmp_path):
 def test_settings_survive_and_broken_ones_are_ignored(tmp_path):
     file = tmp_path / "settings.json"
     assert Preferences.load(file) == Preferences()
-    Preferences(max_steps=9, wake_word="multiverse").save(file)
+    Preferences(max_steps=9, wake_word="webhand").save(file)
     assert Preferences.load(file).max_steps == 9
     file.write_text(json.dumps({"max_steps": "many", "unknown": 1, "headset": True}), "utf-8")
     assert Preferences.load(file) == Preferences(headset=True)

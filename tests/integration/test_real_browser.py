@@ -6,13 +6,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from multiverse.errors import (
+from webhand.errors import (
     BrowserLaunchError,
     CdpTimeoutError,
     NavigationError,
     ProfileInUseError,
 )
-from multiverse.profiles import ProfileManager
+from webhand.profiles import ProfileManager
 
 pytestmark = pytest.mark.browser
 

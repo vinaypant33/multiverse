@@ -1,9 +1,9 @@
 import asyncio
 
-from multiverse import ProfileManager
-from multiverse.testsite import LocalSite
-from multiverse.tools import Toolbox
-from multiverse.vision import VisionSettings
+from webhand import ProfileManager
+from webhand.testsite import LocalSite
+from webhand.tools import Toolbox
+from webhand.vision import VisionSettings
 
 STEPS = {
     "Start button": "Choose the red circle",

@@ -5,7 +5,7 @@ import urllib.request
 from pathlib import Path
 
 ADDRESS = "http://127.0.0.1:18230"
-TOKEN = (Path.home() / ".multiverse" / "api_token.txt").read_text("ascii").strip()
+TOKEN = (Path.home() / ".webhand" / "api_token.txt").read_text("ascii").strip()
 
 
 def call(path, body=None):

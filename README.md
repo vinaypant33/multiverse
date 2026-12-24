@@ -1,4 +1,4 @@
-# multiverse
+# Webhand
 
 A Python library and desktop app that lets small local language models control a real Chrome or Edge browser, by text, voice or code. Everything runs on your computer. What works and what does not yet: see [PROGRESS.md](PROGRESS.md) and the [architecture](docs/ARCHITECTURE.md).
 
@@ -12,13 +12,13 @@ py -3.12 -m venv .venv
 You also need [LM Studio](https://lmstudio.ai) with `qwen/qwen3-vl-8b` (about 8 GB of graphics memory) and its local server turned on. For voice, download the speech models once (about 2.5 GB). After that nothing needs the internet:
 
 ```powershell
-.venv\Scripts\python -m multiverse.voice.models small turbo
+.venv\Scripts\python -m webhand.voice.models small turbo
 ```
 
 ## Desktop app
 
 ```powershell
-.venv\Scripts\python -m multiverse.app
+.venv\Scripts\python -m webhand.app
 ```
 
 | Screen | What it does |
@@ -54,7 +54,7 @@ Computer-made voices are a poor test for short Hindi words. Measure with your ow
 
 ## Other programs, such as Worktown
 
-Turn on "Allow other programs" in the settings. The address is `http://127.0.0.1:18230`. Every request needs `Authorization: Bearer <token>`; the token is in `%USERPROFILE%\.multiverse\api_token.txt`. A program with the token can start tasks and answer approval questions, so only give it to programs you trust.
+Turn on "Allow other programs" in the settings. The address is `http://127.0.0.1:18230`. Every request needs `Authorization: Bearer <token>`; the token is in `%USERPROFILE%\.webhand\api_token.txt`. A program with the token can start tasks and answer approval questions, so only give it to programs you trust.
 
 | Request | Purpose |
 |---|---|
@@ -100,7 +100,7 @@ The tools demo fills in a local form and asks before submitting it:
 
 ```python
 import asyncio
-from multiverse import ProfileManager
+from webhand import ProfileManager
 
 async def main():
     async with ProfileManager() as manager:
@@ -116,16 +116,18 @@ asyncio.run(main())
 `open_url`, `read_page`, `find_element`, `click`, `click_by_description`, `type_text`, `press_key`, `scroll`, `select_option`, `wait_for`, `screenshot`, `list_tabs`, `switch_tab`, `go_back`
 
 ```python
-from multiverse.tools import Toolbox
+from webhand.tools import Toolbox
 
-async def ask(request):              # called before sending, submitting, buying or deleting
+async def ask(request):
     print(request.action, request.target, request.details)
-    return False                     # only True allows it
+    return False
 
 async with Toolbox(profile.session, approver=ask) as tools:
     page = await tools.run("read_page")
     await tools.run("click", {"element_id": 12})
 ```
+
+`ask` is called before anything is sent, submitted, bought or deleted. The action runs only if it returns `True`.
 
 Each call returns `success`, `method_used`, `result`, `error` and `duration`. `Toolbox.schemas()` gives the definitions for language model tool calls.
 
@@ -134,15 +136,15 @@ Each call returns `success`, `method_used`, `result`, `error` and `duration`. `T
 Start the LM Studio server, then give a goal in English, Hindi or Hinglish:
 
 ```powershell
-.venv\Scripts\python -m multiverse --url https://example.com "What is this page about?"
+.venv\Scripts\python -m webhand --url https://example.com "What is this page about?"
 ```
 
 Without a goal it asks for one, and keeps asking for the next. `--vision` also allows the real mouse. It asks you before it sends, submits, buys or deletes anything; only `yes` allows it. Logins and CAPTCHAs are left to you.
 
 ```python
-from multiverse import ProfileManager
-from multiverse.agent import Agent, AgentSettings
-from multiverse.tools import Toolbox
+from webhand import ProfileManager
+from webhand.agent import Agent, AgentSettings
+from webhand.tools import Toolbox
 
 async with ProfileManager() as manager:
     profile = await manager.open("work")
@@ -152,7 +154,7 @@ async with ProfileManager() as manager:
             print(result.status, result.answer)
 ```
 
-Choose another local model with `MULTIVERSE_MODEL`, or another local server with `MULTIVERSE_MODEL_URL`. The model must support tool calling.
+Choose another local model with `WEBHAND_MODEL`, or another local server with `WEBHAND_MODEL_URL`. The model must support tool calling.
 
 Measure the agent on local practice pages, in a hidden browser:
 
@@ -162,21 +164,21 @@ Measure the agent on local practice pages, in a hidden browser:
 
 ## Vision fallback
 
-If a normal click fails, or something has no ID, Multiverse can look at the screen with a local vision model and use the real mouse. Start the LM Studio server, then:
+If a normal click fails, or something has no ID, Webhand can look at the screen with a local vision model and use the real mouse. Start the LM Studio server, then:
 
 ```powershell
 .venv\Scripts\python examples\vision_demo.py
 ```
 
 ```python
-from multiverse.vision import VisionSettings
+from webhand.vision import VisionSettings
 
 async with Toolbox(profile.session, approver=ask, vision=VisionSettings()) as tools:
     await tools.run("click_by_description", {"description": "red circle"})
 ```
 
-Moving the mouse or pressing Ctrl+Alt+Q stops everything. Settings: `MULTIVERSE_VISION_URL`, `MULTIVERSE_VISION_MODEL`, `MULTIVERSE_STOP_HOTKEY`.
+Moving the mouse or pressing Ctrl+Alt+Q stops everything. Settings: `WEBHAND_VISION_URL`, `WEBHAND_VISION_MODEL`, `WEBHAND_STOP_HOTKEY`.
 
-Set `MULTIVERSE_TEST_BROWSER=edge` to run the tool tests in Edge.
+Set `WEBHAND_TEST_BROWSER=edge` to run the tool tests in Edge.
 
-Profiles contain login data. They are stored in `%USERPROFILE%\.multiverse`, outside this folder.
+Profiles contain login data. They are stored in `%USERPROFILE%\.webhand`, outside this folder.

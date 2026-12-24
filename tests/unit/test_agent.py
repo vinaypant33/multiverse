@@ -1,13 +1,13 @@
 import pytest
 
-from multiverse.agent import AgentSettings
-from multiverse.agent.loop import _invented
-from multiverse.agent.prompt import build_messages, offered_tools
-from multiverse.agent.view import (
+from webhand.agent import AgentSettings
+from webhand.agent.loop import _invented
+from webhand.agent.prompt import build_messages, offered_tools
+from webhand.agent.view import (
     describe_change, describe_element, describe_page, estimate_tokens,
 )
-from multiverse.tools import Toolbox
-from multiverse.vision import VisionSettings
+from webhand.tools import Toolbox
+from webhand.vision import VisionSettings
 
 
 def page(elements=(), text="", **more):
@@ -29,10 +29,10 @@ def test_settings():
 
 
 def test_one_setting_chooses_the_model_for_everything(monkeypatch):
-    monkeypatch.setenv("MULTIVERSE_MODEL", "mine")
+    monkeypatch.setenv("WEBHAND_MODEL", "mine")
     assert AgentSettings.from_environment().model == "mine"
     assert VisionSettings.from_environment().model == "mine"
-    monkeypatch.setenv("MULTIVERSE_VISION_MODEL", "eyes")
+    monkeypatch.setenv("WEBHAND_VISION_MODEL", "eyes")
     assert VisionSettings.from_environment().model == "eyes"
 
 

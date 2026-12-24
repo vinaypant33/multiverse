@@ -1,6 +1,6 @@
 import asyncio
 
-from multiverse import ProfileManager
+from webhand import ProfileManager
 
 
 async def main():

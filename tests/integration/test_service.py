@@ -6,11 +6,11 @@ import urllib.request
 import httpx
 import pytest
 
-from multiverse.api import ApiServer, read_token
-from multiverse.history import HistoryStore
-from multiverse.preferences import Preferences
-from multiverse.profiles import ProfileManager
-from multiverse.service import BusyError, Service, SpokenHelper, VoiceBridge
+from webhand.api import ApiServer, read_token
+from webhand.history import HistoryStore
+from webhand.preferences import Preferences
+from webhand.profiles import ProfileManager
+from webhand.service import BusyError, Service, SpokenHelper, VoiceBridge
 
 from .test_agent_rules import DONE, Script
 

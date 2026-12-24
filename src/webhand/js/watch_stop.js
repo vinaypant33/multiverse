@@ -1,0 +1,3 @@
+function () {
+  globalThis.webhand.stopWatch();
+}

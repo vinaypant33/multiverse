@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from multiverse.browser import finder
-from multiverse.browser.finder import BrowserInfo, BrowserKind, FileIdentity
-from multiverse.browser.launcher import build_arguments, is_directory_in_use, read_port_file
-from multiverse.browser.session import check_url, is_browser_dialog
-from multiverse.errors import BrowserNotFoundError, NavigationError
+from webhand.browser import finder
+from webhand.browser.finder import BrowserInfo, BrowserKind, FileIdentity
+from webhand.browser.launcher import build_arguments, is_directory_in_use, read_port_file
+from webhand.browser.session import check_url, is_browser_dialog
+from webhand.errors import BrowserNotFoundError, NavigationError
 
 
 def test_impostor_is_skipped(tmp_path, monkeypatch):

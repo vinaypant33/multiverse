@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from multiverse.tools import Toolbox
-from multiverse.vision import VisionSettings
-from multiverse.vision.client import Located
+from webhand.tools import Toolbox
+from webhand.vision import VisionSettings
+from webhand.vision.client import Located
 
 from ..hidden_desktop import HiddenDesktop
 from .conftest import Driver, User
@@ -33,7 +33,7 @@ class Model:
 
 @pytest.fixture
 async def eyes(web, tmp_path):
-    from multiverse.safety import StopController
+    from webhand.safety import StopController
 
     model, user, stop = Model(), User(), StopController()
     vision = HiddenDesktop(VisionSettings(), stop, tmp_path / "log" / "f.jsonl", model)

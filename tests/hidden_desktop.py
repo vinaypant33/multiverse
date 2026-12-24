@@ -3,7 +3,7 @@ import io
 
 from PIL import Image
 
-from multiverse.vision.fallback import View, VisionFallback
+from webhand.vision.fallback import View, VisionFallback
 
 
 class HiddenDesktop(VisionFallback):

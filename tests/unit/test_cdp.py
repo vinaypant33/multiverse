@@ -5,8 +5,8 @@ from contextlib import asynccontextmanager
 import pytest
 from websockets.asyncio.server import serve
 
-from multiverse.browser.cdp import CdpConnection
-from multiverse.errors import CdpDisconnectedError, CdpError, CdpTimeoutError
+from webhand.browser.cdp import CdpConnection
+from webhand.errors import CdpDisconnectedError, CdpError, CdpTimeoutError
 
 
 @asynccontextmanager
