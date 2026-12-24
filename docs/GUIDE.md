@@ -1,4 +1,4 @@
-# Python library
+# Guide
 
 New to Webhand? Start with the [tutorial](TUTORIAL.md).
 
@@ -122,6 +122,56 @@ async with Toolbox(profile.session, approver=ask, vision=VisionSettings()) as to
 
 Moving the mouse or pressing Ctrl+Alt+Q stops everything. After a stop, call `tools.stop.resume()` before the next action. On the command line, add `--vision`.
 
+## Voice
+
+Voice is optional and experimental. It has only been tested with computer-made voices. Install its packages, then download the speech models once (about 2.5 GB):
+
+```powershell
+pip install "webhand[voice] @ git+https://github.com/vinaypant33/webhand.git"
+python -m webhand.voice.models small turbo
+```
+
+This listens for one task, speaks the result, and keeps the approval on the keyboard:
+
+```python
+import asyncio
+
+from webhand import ProfileManager
+from webhand.agent import Agent, AgentSettings
+from webhand.tools import Toolbox
+from webhand.voice import VoiceSettings
+from webhand.voice.assistant import VoiceAssistant
+from webhand.voice.listen import Listener, Microphone, Recogniser, SpeechDetector
+from webhand.voice.speak import Speaker
+
+
+async def approve(request):
+    print(request.action, request.target, request.details)
+    return await asyncio.to_thread(input, "Type yes to allow: ") == "yes"
+
+
+async def main():
+    settings = VoiceSettings()
+    microphone = Microphone()
+    listener = Listener(microphone, SpeechDetector(), settings)
+    voice = VoiceAssistant(settings, microphone, listener, Recogniser(settings), Speaker(settings))
+
+    async with ProfileManager() as manager:
+        profile = await manager.open("work", create=True)
+        async with Toolbox(profile.session, approver=approve) as tools:
+            await tools.run("open_url", {"url": "https://example.com"})
+            async with Agent(tools, AgentSettings(), ask=voice.ask) as agent:
+                voice.connect(agent, tools)
+                input("Press Enter, then speak. ")
+                result = await voice.talk()
+                print(result.answer if result else "Nothing was started.")
+
+
+asyncio.run(main())
+```
+
+While a task runs, say "stop" or "रुको" to end it, and "pause" and "continue" to hold it. Never say passwords. One of the voice packages, `phonemizer`, uses the GPL-3.0 licence.
+
 ## Settings
 
 | Variable | Purpose |
@@ -132,4 +182,4 @@ Moving the mouse or pressing Ctrl+Alt+Q stops everything. After a stop, call `to
 | `WEBHAND_STOP_HOTKEY` | Instead of Ctrl+Alt+Q |
 | `WEBHAND_HOME` | Another folder for profiles, history and models |
 
-They are read by the `webhand` command and by `AgentSettings.from_environment()` and `VisionSettings.from_environment()`. The app has its own settings page.
+They are read by the `webhand` command, `AgentSettings.from_environment()` and `VisionSettings.from_environment()`. In your own program you can also pass values directly, for example `AgentSettings(model="...", max_steps=40)`.

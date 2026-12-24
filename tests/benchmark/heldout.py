@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from webhand.evaluation.runner import Run, Task
+from .runner import Run, Task
 
 VERSION = 1
 

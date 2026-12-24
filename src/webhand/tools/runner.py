@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 from types import TracebackType
 from typing import Any
@@ -124,14 +124,6 @@ class Toolbox:
                 logger.exception("The tool %s failed unexpectedly.", name)
                 return failed("internal", "The tool failed unexpectedly.", method)
         return ToolResult(True, method, result, None, round(time.perf_counter() - started, 3))
-
-    async def watch_user(self, on_action: Callable[[dict[str, Any]], None]) -> None:
-        async with self._one_at_a_time:
-            try:
-                page = await self._context.page()
-                await page.watch_user(on_action)
-            except WebhandError:
-                logger.debug("The page is changing, so it is watched a little later.")
 
     async def close(self) -> None:
         self._context.close()

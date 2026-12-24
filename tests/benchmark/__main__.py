@@ -8,8 +8,8 @@ from dataclasses import replace
 from pathlib import Path
 
 from webhand.agent import AgentSettings
-from webhand.evaluation import run_task
-from webhand.evaluation.heldout import HELD_OUT
+from .runner import run_task
+from .heldout import HELD_OUT
 from webhand.profiles import ProfileManager
 from webhand.safety import StopController
 from webhand.testsite import LocalSite

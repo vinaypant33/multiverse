@@ -371,4 +371,4 @@ Example Domain
 | The model does not load or is very slow | Close other programs that use the graphics card |
 | You want to start fresh | `await manager.delete("tutorial", confirm=True)` removes the profile and its logins |
 
-Next: the [Python guide](PYTHON.md) lists all tools and settings, and the [examples](../examples) show the real mouse and calls from other programs. Still stuck? [Open an issue](https://github.com/vinaypant33/webhand/issues).
+Next: the [guide](GUIDE.md) lists all tools and settings, and the [examples](../examples) show two profiles at once and the real mouse. Still stuck? [Open an issue](https://github.com/vinaypant33/webhand/issues).

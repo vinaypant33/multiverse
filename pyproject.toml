@@ -5,18 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "webhand"
 version = "0.1.0"
-description = "Control your own Chrome or Edge by text, voice or Python, with small AI models that run on your Windows PC."
+description = "Control your own Chrome or Edge from Python, with small tools or with tasks in words for a local AI model."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "vinaypant33" }]
-keywords = ["browser", "automation", "local-llm", "agent", "voice", "chrome", "edge", "lm-studio"]
+keywords = ["browser", "automation", "local-llm", "agent", "chrome", "edge", "lm-studio"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "Intended Audience :: End Users/Desktop",
-    "Operating System :: Microsoft :: Windows",
     "Natural Language :: English",
     "Natural Language :: Hindi",
     "Programming Language :: Python :: 3 :: Only",
@@ -29,7 +27,6 @@ dependencies = ["websockets>=15,<17", "pydantic>=2.7,<3", "Pillow>=11", "httpx>=
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.25"]
 voice = ["faster-whisper>=1.2,<2", "kokoro-onnx>=0.6,<1", "sounddevice>=0.5"]
-app = ["PySide6-Essentials>=6.8"]
 
 [project.urls]
 Homepage = "https://github.com/vinaypant33/webhand"
@@ -38,14 +35,11 @@ Issues = "https://github.com/vinaypant33/webhand/issues"
 [project.scripts]
 webhand = "webhand.__main__:main"
 
-[project.gui-scripts]
-webhand-app = "webhand.app.__main__:main"
-
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-webhand = ["js/*.js", "testsite/pages/*.html", "app/icons/*.svg"]
+webhand = ["js/*.js", "testsite/pages/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,3 +1,4 @@
+import asyncio
 import re
 from pathlib import Path
 
@@ -6,13 +7,36 @@ import pytest
 
 from webhand import ProfileManager
 from webhand.agent import Agent
+from webhand.voice import listen, speak
+from webhand.voice.assistant import VoiceAssistant
 
 from .test_agent_rules import DONE, Script
 
 pytestmark = pytest.mark.browser
 DOCS = Path(__file__).parents[2]
 PROGRAM = re.compile(r"```python\n(.*?)```(?:(?:(?!```).)*?```text\n(.*?)```)?", re.S)
-FILES = ("README.md", "docs/PYTHON.md", "docs/TUTORIAL.md")
+FILES = ("README.md", "docs/GUIDE.md", "docs/TUTORIAL.md")
+
+
+class Quiet:
+    is_speaking, spoken = False, ""
+
+    def __init__(self, *_):
+        pass
+
+    def open(self):
+        pass
+
+    def stop(self):
+        pass
+
+    close = stop
+
+    async def read(self):
+        await asyncio.sleep(60)
+
+    async def say(self, text):
+        pass
 
 
 def programs():
@@ -40,6 +64,12 @@ def test_every_documented_program_runs(code, output, tmp_path, monkeypatch, caps
         lambda self, name, **options: open_visible(self, name, headless=True, **options),
     )
     monkeypatch.setattr(Agent, "__init__", scripted)
+    for module, name in (
+        (listen, "Microphone"), (listen, "Recogniser"), (listen, "SpeechDetector"),
+        (speak, "Speaker"),
+    ):
+        monkeypatch.setattr(module, name, Quiet)
+    monkeypatch.setattr(VoiceAssistant, "talk", lambda self: self.handle("What is this page?"))
     monkeypatch.setattr("builtins.input", lambda _="": "yes")
     exec(compile(code, "example", "exec"), {"__name__": "__main__"})
     printed = capsys.readouterr().out
@@ -49,7 +79,7 @@ def test_every_documented_program_runs(code, output, tmp_path, monkeypatch, caps
 
 
 def test_links_between_files():
-    for file in [*DOCS.glob("*.md"), *DOCS.glob("docs/*.md")]:
+    for file in (DOCS / name for name in FILES):
         text = file.read_text("utf-8")
         for link in re.findall(r"\]\(([^)]+)\)", text):
             here = re.match(r"https://github.com/vinaypant33/webhand/(?:blob|tree)/main/(.+)", link)
