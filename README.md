@@ -1,5 +1,7 @@
 # Webhand
 
+[![PyPI](https://img.shields.io/pypi/v/webhand)](https://pypi.org/project/webhand/)
+
 A Python library that controls the Chrome or Edge you already have. Read pages, click, type and fill in forms with small tools, or describe a task in words and let a local AI model do it.
 
 - **No extra browser and no driver.** It uses your installed Chrome or Edge.
@@ -14,6 +16,14 @@ You need Windows, Python 3.11 or newer, and Chrome or Edge.
 ```powershell
 pip install webhand
 ```
+
+Webhand is on [PyPI](https://pypi.org/project/webhand/). If pip says `Could not find a version that satisfies the requirement`, it probably belongs to a Python older than 3.11. Check with `pip --version`, or use the Python launcher, which normally picks your newest Python:
+
+```powershell
+py -m pip install webhand
+```
+
+Then also start your programs with `py`, for example `py first.py`.
 
 ## First program
 
@@ -79,7 +89,7 @@ asyncio.run(main())
 Or try it without writing a program:
 
 ```powershell
-webhand --url https://example.com "What is this page about?"
+py -m webhand --url https://example.com "What is this page about?"
 ```
 
 ## Learn more

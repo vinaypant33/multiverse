@@ -127,8 +127,8 @@ Moving the mouse or pressing Ctrl+Alt+Q stops everything. After a stop, call `to
 Voice is optional and experimental. It has only been tested with computer-made voices. Install its packages, then download the speech models once (about 2.5 GB):
 
 ```powershell
-pip install "webhand[voice]"
-python -m webhand.voice.models small turbo
+py -m pip install "webhand[voice]"
+py -m webhand.voice.models small turbo
 ```
 
 This listens for one task, speaks the result, and keeps the approval on the keyboard:
