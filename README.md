@@ -1,194 +1,119 @@
-# Webhand
+<h1 align="center">Webhand</h1>
 
-A Python library and desktop app that lets small local language models control a real Chrome or Edge browser, by text, voice or code. Everything runs on your computer. What works and what does not yet: see [PROGRESS.md](https://github.com/vinaypant33/webhand/blob/main/PROGRESS.md) and the [architecture](https://github.com/vinaypant33/webhand/blob/main/docs/ARCHITECTURE.md).
+<p align="center">
+  Tell your browser what to do, by text, by voice or from Python.<br>
+  The AI model runs on your own PC.
+</p>
 
-## Setup (Windows, Python 3.11+)
+<p align="center">
+  <img alt="Windows" src="https://img.shields.io/badge/platform-Windows-0b6e75">
+  <img alt="Python 3.11 or newer" src="https://img.shields.io/badge/python-3.11%2B-0b6e75">
+  <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-0b6e75">
+  <img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-e2b93b">
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vinaypant33/webhand/main/docs/images/agent-dark.png">
+    <img alt="Webhand asks before it places an order" src="https://raw.githubusercontent.com/vinaypant33/webhand/main/docs/images/agent-light.png" width="760">
+  </picture>
+</p>
+
+Webhand controls the Chrome or Edge you already have. Write "add the cheapest desk lamp to my cart", and a small local model works through the page step by step. Before it sends, buys or deletes anything, it stops and asks you.
+
+## What you get
+
+- **Private:** the model, your logins and your history stay on your PC.
+- **Asks first:** the approval rules are ordinary code, so neither the model nor a web page can skip them.
+- **Three ways to use it:** a desktop app, a command, and a Python library.
+- **Hindi, English and Hinglish**, typed or spoken.
+- **Separate profiles**, each with its own logins.
+- **A second way to click:** if the normal way fails, it can look at the screen and use the real mouse.
+
+## Install
+
+You need Windows, Python 3.11 or newer, and Chrome or Edge.
 
 ```powershell
-py -3.12 -m venv .venv
+py -m venv .venv
 .venv\Scripts\python -m pip install "webhand[app,voice]"
 ```
 
-Leave out `[app,voice]` if you only want the Python library. To work on the code, or to run the demos and tests below, download the repository and install from its folder instead:
+For the Python library alone, `pip install webhand` is enough.
+
+To give tasks in words you also need a local model. This one uses about 8 GB of graphics memory:
+
+1. Install [LM Studio](https://lmstudio.ai).
+2. Download the model `qwen/qwen3-vl-8b` in it.
+3. Turn on its local server.
+
+## Start
+
+The desktop app:
 
 ```powershell
-.venv\Scripts\python -m pip install -e ".[dev,voice,app]"
+.venv\Scripts\webhand-app
 ```
 
-You also need [LM Studio](https://lmstudio.ai) with `qwen/qwen3-vl-8b` (about 8 GB of graphics memory) and its local server turned on. For voice, download the speech models once (about 2.5 GB). After that nothing needs the internet:
+One task from the command line:
 
 ```powershell
-.venv\Scripts\python -m webhand.voice.models small turbo
+.venv\Scripts\webhand --url https://example.com "What is this page about?"
 ```
 
-## Desktop app
-
-```powershell
-.venv\Scripts\python -m webhand.app
-```
-
-| Screen | What it does |
-|---|---|
-| Agent | Start, pause and stop a task; answer approval questions |
-| Voice | Turn voice on, correct what was understood |
-| History | Every task from the app, voice and other programs |
-| Profiles | Separate browsers with their own logins |
-| Learning | Examples, demonstrations, and testing a new model |
-| Settings | Model, limits, hotkeys, voice, access for other programs |
-
-## Voice
-
-Press Ctrl+Alt+Space in any program and speak English, Hindi or Hinglish. The text is shown for 3 seconds so that you can correct it. During a spoken task these words work without the language model:
-
-| | English | Hindi |
-|---|---|---|
-| Stop | stop | रुको, रुक जाओ, बस करो |
-| Pause, continue | pause, continue | एक मिनट, आगे बढ़ो |
-| Back, repeat | go back, repeat that | वापस जाओ, फिर से बोलो |
-
-Before anything is sent, bought or deleted, the details are read out and only a clear yes counts. Never say passwords. The status bar shows when the microphone is on.
-
-Computer-made voices are a poor test for short Hindi words. Measure with your own voice:
-
-```powershell
-.venv\Scripts\python -m tests.voice_benchmark --record
-```
-
-```powershell
-.venv\Scripts\python -m tests.voice_benchmark --mine
-```
-
-## Other programs, such as Worktown
-
-Turn on "Allow other programs" in the settings. The address is `http://127.0.0.1:18230`. Every request needs `Authorization: Bearer <token>`; the token is in `%USERPROFILE%\.webhand\api_token.txt`. A program with the token can start tasks and answer approval questions, so only give it to programs you trust.
-
-| Request | Purpose |
-|---|---|
-| `POST /tasks` with `goal`, and optionally `url`, `profile`, `source` | Start a task; returns `task_id` |
-| `GET /tasks/{id}` | Status, steps, result and open questions |
-| `POST /tasks/{id}/stop` | Stop it |
-| `GET /approvals` | Everything that waits for an answer |
-| `POST /approvals/{id}` with `{"allow": true}` or `{"answer": "text"}` | Answer |
-
-A complete example without extra packages: [examples/worktown_call.py](https://github.com/vinaypant33/webhand/blob/main/examples/worktown_call.py)
-
-```powershell
-.venv\Scripts\python examples\worktown_call.py
-```
-
-## Learning
-
-Learning is off until you turn it on. Then each task ends with "Was this correct?", and nothing is stored before you answer. You can also record how you do a task yourself. Examples can be viewed, deleted and exported as training data.
-
-A new model is used only if it passes more of 50 fixed tasks than the current one and does nothing without asking. One click goes back. Training itself is not included yet; see [PROGRESS.md](https://github.com/vinaypant33/webhand/blob/main/PROGRESS.md).
-
-## Demos
-
-Opens two separate profiles on https://example.com:
-
-```powershell
-.venv\Scripts\python examples\two_profiles.py
-```
-
-The tools demo fills in a local form and asks before submitting it:
-
-```powershell
-.venv\Scripts\python examples\tools_demo.py
-```
-
-## Tests
-
-```powershell
-.venv\Scripts\python -m pytest
-```
-
-## Use from Python
+From Python, without any model:
 
 ```python
 import asyncio
+
 from webhand import ProfileManager
+from webhand.tools import Toolbox
+
 
 async def main():
     async with ProfileManager() as manager:
         profile = await manager.open("work", create=True)
-        tab = await profile.session.first_tab()
-        print(await tab.navigate("https://example.com"))
+        async with Toolbox(profile.session) as tools:
+            await tools.run("open_url", {"url": "https://example.com"})
+            page = await tools.run("read_page")
+            print(page.result["page_text"])
+
 
 asyncio.run(main())
 ```
 
-## Tools
+## Guides
 
-`open_url`, `read_page`, `find_element`, `click`, `click_by_description`, `type_text`, `press_key`, `scroll`, `select_option`, `wait_for`, `screenshot`, `list_tabs`, `switch_tab`, `go_back`
+| Guide | What is in it |
+|---|---|
+| [Desktop app and voice](https://github.com/vinaypant33/webhand/blob/main/docs/APP.md) | Screens, spoken commands, learning |
+| [Python library](https://github.com/vinaypant33/webhand/blob/main/docs/PYTHON.md) | The 14 tools, the agent, approvals, settings |
+| [Other programs](https://github.com/vinaypant33/webhand/blob/main/docs/API.md) | Start tasks over a local web address |
+| [How it works](https://github.com/vinaypant33/webhand/blob/main/docs/ARCHITECTURE.md) | Design, safety, folders, hardware |
+| [Progress](https://github.com/vinaypant33/webhand/blob/main/PROGRESS.md) | Test results and known limits |
+| [Examples](https://github.com/vinaypant33/webhand/tree/main/examples) | Four short programs |
 
-```python
-from webhand.tools import Toolbox
+## Good to know
 
-async def ask(request):
-    print(request.action, request.target, request.details)
-    return False
+Webhand is an early version.
 
-async with Toolbox(profile.session, approver=ask) as tools:
-    page = await tools.run("read_page")
-    await tools.run("click", {"element_id": 12})
-```
+- With the 8B model it completed 45 of 50 test tasks on practice pages. Real websites are harder, so watch it when it matters.
+- Voice has only been tested with computer-made voices. A spoken "yes" is not recognised reliably yet; use the button on the screen to approve.
+- Passwords, one-time codes, card numbers and CAPTCHAs are always left to you.
+- Follow the rules of the websites you use it on.
 
-`ask` is called before anything is sent, submitted, bought or deleted. The action runs only if it returns `True`.
-
-Each call returns `success`, `method_used`, `result`, `error` and `duration`. `Toolbox.schemas()` gives the definitions for language model tool calls.
-
-## Agent
-
-Start the LM Studio server, then give a goal in English, Hindi or Hinglish:
+## Work on the code
 
 ```powershell
-.venv\Scripts\python -m webhand --url https://example.com "What is this page about?"
+git clone https://github.com/vinaypant33/webhand.git
+cd webhand
+py -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev,app,voice]"
+.venv\Scripts\python -m pytest
 ```
 
-Without a goal it asks for one, and keeps asking for the next. `--vision` also allows the real mouse. It asks you before it sends, submits, buys or deletes anything; only `yes` allows it. Logins and CAPTCHAs are left to you.
-
-```python
-from webhand import ProfileManager
-from webhand.agent import Agent, AgentSettings
-from webhand.tools import Toolbox
-
-async with ProfileManager() as manager:
-    profile = await manager.open("work")
-    async with Toolbox(profile.session, approver=approve) as tools:
-        async with Agent(tools, AgentSettings(max_steps=25, max_seconds=300), ask=ask) as agent:
-            result = await agent.run("Find the opening hours")
-            print(result.status, result.answer)
-```
-
-Choose another local model with `WEBHAND_MODEL`, or another local server with `WEBHAND_MODEL_URL`. The model must support tool calling.
-
-Measure the agent on local practice pages, in a hidden browser:
-
-```powershell
-.venv\Scripts\python -m tests.benchmark
-```
-
-## Vision fallback
-
-If a normal click fails, or something has no ID, Webhand can look at the screen with a local vision model and use the real mouse. Start the LM Studio server, then:
-
-```powershell
-.venv\Scripts\python examples\vision_demo.py
-```
-
-```python
-from webhand.vision import VisionSettings
-
-async with Toolbox(profile.session, approver=ask, vision=VisionSettings()) as tools:
-    await tools.run("click_by_description", {"description": "red circle"})
-```
-
-Moving the mouse or pressing Ctrl+Alt+Q stops everything. Settings: `WEBHAND_VISION_URL`, `WEBHAND_VISION_MODEL`, `WEBHAND_STOP_HOTKEY`.
-
-Set `WEBHAND_TEST_BROWSER=edge` to run the tool tests in Edge.
-
-Profiles contain login data. They are stored in `%USERPROFILE%\.webhand`, outside this folder.
+Found a problem? [Open an issue](https://github.com/vinaypant33/webhand/issues).
 
 ## Licence
 
-[MIT](https://github.com/vinaypant33/webhand/blob/main/LICENSE). The voice and app packages are separate and have their own licences; one voice dependency, `phonemizer`, uses GPL-3.0.
+[MIT](https://github.com/vinaypant33/webhand/blob/main/LICENSE). The app and voice packages have their own licences; one voice dependency, `phonemizer`, uses GPL-3.0.
