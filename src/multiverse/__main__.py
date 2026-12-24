@@ -1,5 +1,3 @@
-"""Give the agent a goal in the terminal: python -m multiverse "your goal"."""
-
 from __future__ import annotations
 
 import argparse

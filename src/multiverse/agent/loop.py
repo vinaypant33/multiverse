@@ -1,5 +1,3 @@
-"""The agent: observe the page, choose one tool, run it, check what happened."""
-
 from __future__ import annotations
 
 import asyncio
@@ -32,7 +30,7 @@ CHECK_TOKENS = 300
 MAX_DOUBTS = 3
 MAX_UNSENT_WARNINGS = 2
 MAX_REPEATS = 3
-MAX_IN_A_ROW = 4  # every fourth identical step is refused, even if the page changes
+MAX_IN_A_ROW = 4
 MAX_BAD_ANSWERS = 3
 MAX_CAPTCHA_REQUESTS = 2
 _PRIVATE = re.compile(
@@ -43,7 +41,6 @@ _HANDOVER = {
     "login": "The page asks for a login. Please log in yourself, then continue.",
 }
 
-# Gets a question and returns the user's answer, or None if there is none.
 Asker = Callable[[str], Awaitable[str | None]]
 
 
@@ -57,20 +54,16 @@ class Step:
     outcome: str
     method_used: str
     duration: float
-    # What the model saw when it chose this step. Only the learning system uses it.
     page: str = field(default="", repr=False)
     history: tuple[str, ...] = field(default=(), repr=False)
 
 
 @dataclass
 class AgentResult:
-    """status is one of: done, failed, not_approved, needs_user, stopped,
-    step_limit, time_limit, repeating, error."""
-
     status: str
     answer: str
     steps: list[Step] = field(default_factory=list)
-    seconds: float = 0.0  # without the time spent waiting for the user
+    seconds: float = 0.0
 
     @property
     def success(self) -> bool:
@@ -88,13 +81,6 @@ class _End(Exception):
 
 
 class Agent:
-    """Completes one goal at a time.
-
-    ask gets questions for the user, also when a CAPTCHA or login needs them.
-    on_step is told about every finished step. A model that is passed in stays
-    loaded and can be shared; otherwise the agent looks after its own.
-    """
-
     def __init__(
         self,
         tools: Toolbox,
@@ -130,7 +116,6 @@ class Agent:
         return not self._may_go_on.is_set()
 
     def pause(self) -> None:
-        """Finish the current step, then wait for resume()."""
         self._may_go_on.clear()
 
     def resume(self) -> None:
@@ -145,7 +130,6 @@ class Agent:
                 task.waited += time.monotonic() - started
 
     async def run(self, goal: str) -> AgentResult:
-        """Work on a goal, starting from the current page."""
         goal = " ".join(goal.split())
         if not goal:
             raise ValueError("The goal is empty.")
@@ -172,7 +156,6 @@ class Agent:
         return result
 
     async def close(self) -> None:
-        """Unload the model again if the agent loaded it."""
         if self._owns_model:
             await self._model.close()
 
@@ -205,11 +188,9 @@ class Agent:
             name, arguments, note = await self._choose(task, shown)
             if self.is_paused:
                 await self._wait_while_paused(task)
-                continue  # the page may be different now, so choose again
+                continue
             await self._act(task, number, name, arguments, note, page, shown)
         raise _End("step_limit", f"The goal was not reached in {self._settings.max_steps} steps.")
-
-    # Observe
 
     async def _observe(self, task: _Task) -> tuple[dict[str, Any], str]:
         page = await self._read(whole_page=True)
@@ -232,7 +213,6 @@ class Agent:
         return await self._tool("read_page", whole_page=whole_page)
 
     async def _tool(self, name: str, **arguments: Any) -> dict[str, Any]:
-        """Run a tool that only looks. A page that is just changing gets time."""
         for attempt in range(4):
             outcome = await self._tools.run(name, arguments)
             if outcome.success:
@@ -246,17 +226,14 @@ class Agent:
             await asyncio.sleep(0.3 * (attempt + 1))
         raise _End("error", outcome.error.message)
 
-    # Let the user take over
-
     async def _hand_over(self, task: _Task, page: dict[str, Any]) -> bool:
-        """Pause for a CAPTCHA or login. True means that the page must be read again."""
         kind = page.get("needs_user")
         if not kind:
             return False
         place = (kind, urlsplit(page["url"])._replace(query="", fragment="").geturl())
         task.handovers[place] += 1
         if kind == "login" and task.handovers[place] > 1:
-            return False  # the user has seen it and wants to continue
+            return False
         if task.handovers[place] > MAX_CAPTCHA_REQUESTS:
             raise _End("needs_user", _HANDOVER[kind])
         await self._pause(task, _HANDOVER[kind])
@@ -264,7 +241,6 @@ class Agent:
         return True
 
     async def _pause(self, task: _Task, request: str) -> str:
-        """Ask the user something. Without an answer the task ends."""
         if self._ask is None:
             raise _End("needs_user", request)
         started = time.monotonic()
@@ -275,8 +251,6 @@ class Agent:
         if reply is None:
             raise _End("needs_user", request)
         return reply
-
-    # Choose
 
     async def _choose(self, task: _Task, shown: str) -> tuple[str, dict[str, Any], str]:
         messages = build_messages(task.goal, task.recent(), shown)
@@ -302,7 +276,6 @@ class Agent:
     async def _ask_model(
         self, messages: list[dict[str, Any]], tool_choice: str, max_tokens: int
     ) -> dict[str, Any]:
-        # The tools are sent both times, so that the server can reuse its work.
         return await self._tools.stop.run(
             self._model.chat(
                 messages, tools=self._offered, tool_choice=tool_choice, max_tokens=max_tokens
@@ -310,7 +283,6 @@ class Agent:
         )
 
     async def _doubt(self, task: _Task, shown: str, answer: str) -> str:
-        """What speaks against calling the goal reached, or an empty text."""
         message = await self._tools.stop.run(
             self._model.chat(
                 build_check(task.goal, task.history, shown, answer), max_tokens=CHECK_TOKENS
@@ -321,8 +293,6 @@ class Agent:
         if verdict.strip(" *.").casefold() == "complete" and "no proof" not in findings.casefold():
             return ""
         return findings[-300:] or "no clear verdict."
-
-    # Run and verify
 
     async def _act(
         self,
@@ -342,7 +312,6 @@ class Agent:
             step = Step(number, note, name, arguments, success, outcome, method, duration, shown,
                         seen_history)
             task.steps.append(step)
-            # An ID says nothing later, so the name is remembered instead.
             values = ", ".join(
                 names.get(value, str(value))
                 if key == "element_id"
@@ -426,25 +395,21 @@ class Agent:
         outcome = await self._tools.run(name, arguments)
         if outcome.success:
             if "new_tab" in outcome.result:
-                # People look at a tab that opens, so the agent does too.
                 await self._tools.run("switch_tab", {"tab_id": outcome.result["new_tab"]})
             again = f" This was time {task.in_a_row} in a row." if task.in_a_row > 1 else ""
             record(True, _summary(outcome.result) + again, outcome.method_used, outcome.duration)
             if outcome.method_used == "vision":
-                # A drawing has no text to compare, but the picture was checked.
                 task.history[-1] += " The picture changed, so this step is done."
             else:
                 task.before = page
             self._note_unsent(task, name, arguments, page, outcome.result)
             return
         error = outcome.error
-        # The agent reads the page by itself, so the model must not look for that tool.
         message = error.message.replace(" Use read_page.", " Look at the current page again.")
         record(False, f"FAILED: {message}", outcome.method_used, outcome.duration)
         if error.code == "stopped":
             raise _End("stopped", error.message)
         if error.code in ("not_approved", "needs_approval"):
-            # A model that is told no tends to look for a way around it.
             raise _End("not_approved", error.message)
         if error.code == "disconnected":
             raise _End("error", error.message)
@@ -460,7 +425,6 @@ class Agent:
         page: dict[str, Any],
         result: dict[str, Any],
     ) -> None:
-        """Remember fields that were filled in until something is pressed."""
         element = next(
             (item for item in page["elements"] if item["id"] == arguments.get("element_id")), None
         )
@@ -471,11 +435,9 @@ class Agent:
 
 
 class _Task:
-    """What the agent remembers while it works on one goal."""
-
     def __init__(self, goal: str) -> None:
         self.goal = goal
-        self.known = goal  # everything the user or a page has said
+        self.known = goal
         self.started = time.monotonic()
         self.waited = 0.0
         self.steps: list[Step] = []
@@ -489,14 +451,13 @@ class _Task:
         self.unsent_warnings = 0
         self.in_a_row = 0
         self.last_action = ""
-        self.before: dict[str, Any] | None = None  # the page before the last action
+        self.before: dict[str, Any] | None = None
 
     def recent(self) -> list[str]:
         return self.history[-HISTORY_STEPS:]
 
 
 def _invented(text: str, known: str) -> str | None:
-    """An email address or long number that appears nowhere, so the model made it up."""
     for address in re.findall(r"[^\s@,;<>]+@[^\s@,;<>]+", text):
         if address.casefold().strip(".") not in known.casefold():
             return address
@@ -508,7 +469,6 @@ def _invented(text: str, known: str) -> str | None:
 
 
 def _summary(result: dict[str, Any]) -> str:
-    """The result of a tool in one line for the model."""
     result = dict(result)
     effects = result.pop("effects", None)
     if "elements" in result:

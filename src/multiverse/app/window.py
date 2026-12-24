@@ -1,5 +1,3 @@
-"""The main window: a menu on the left and one page at a time."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -70,7 +68,7 @@ class MainWindow(QMainWindow):
             self.history.shown()
         if kind == "question":
             self.show_page(self.agent)
-            QApplication.alert(self)  # the taskbar button blinks; the focus stays where it is
+            QApplication.alert(self)
 
     def _review(self, text: str) -> None:
         self.voice.show_review(text)

@@ -1,16 +1,13 @@
-"""Describe the page to the model in as few words as possible."""
-
 from __future__ import annotations
 
 import difflib
 import json
 from typing import Any
 
-FULL_TEXT = 1500  # read_page never returns more text than this
+FULL_TEXT = 1500
 
 
 def estimate_tokens(text: str) -> int:
-    """A cautious guess. Hindi needs far more tokens per letter than English."""
     plain = sum(character.isascii() for character in text)
     return plain // 3 + (len(text) - plain) + 1
 
@@ -44,7 +41,6 @@ def describe_page(
     limit: int,
     vision: bool = False,
 ) -> str:
-    """The page in at most about limit tokens."""
     head = [f"Address: {page['url'][:200]}", f"Title: {page['title']}"]
     if len(tabs) > 1:
         head.append("Tabs:")
@@ -85,7 +81,6 @@ def describe_page(
 
 
 def describe_change(before: dict[str, Any], after: dict[str, Any]) -> str:
-    """What an action changed on the page, so that the model can check it."""
     if before["url"] != after["url"]:
         return f"Now on the page {json.dumps(after['title'], ensure_ascii=False)}."
     old, new = ([_without_id(item) for item in page["elements"]] for page in (before, after))
@@ -119,5 +114,4 @@ def _new_text(before: str, after: str) -> str:
 
 
 def _harmless(text: str) -> str:
-    """A page must not be able to end its own block in the prompt."""
     return text.replace("<page>", "(page)").replace("</page>", "(/page)")

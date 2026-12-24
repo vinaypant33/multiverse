@@ -1,5 +1,3 @@
-// Scroll an element into view and find a point where a click really reaches it.
-// The role and name must still be those the caller saw and the user approved.
 function (id, role, name, scroll) {
   const mv = globalThis.multiverse;
   const element = mv.get(id);

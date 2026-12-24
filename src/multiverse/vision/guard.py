@@ -1,5 +1,3 @@
-"""Stops everything on a global hotkey, or when the user takes the mouse."""
-
 from __future__ import annotations
 
 import ctypes
@@ -24,7 +22,7 @@ _SENT_BY_PROGRAM = 0x01
 _NO_REPEAT = 0x4000
 _MODIFIERS = {"alt": 1, "ctrl": 2, "control": 2, "shift": 4, "win": 8}
 _NAMED_KEYS = {"esc": 0x1B, "escape": 0x1B, "end": 0x23, "pause": 0x13, "space": 0x20}
-_PIXELS_THAT_COUNT = 12  # less than this can be a knocked desk
+_PIXELS_THAT_COUNT = 12
 
 
 class _MouseEvent(ctypes.Structure):
@@ -53,7 +51,6 @@ _kernel32.GetModuleHandleW.restype = wintypes.HMODULE
 
 
 def parse_hotkey(text: str) -> tuple[int, int]:
-    """Turn "Ctrl+Alt+Q" into the numbers Windows uses."""
     *modifiers, key = [part.strip().lower() for part in text.split("+")]
     if not modifiers or any(name not in _MODIFIERS for name in modifiers):
         raise ValueError(f"'{text}' is not a hotkey. Use for example Ctrl+Alt+Q.")
@@ -72,17 +69,14 @@ def parse_hotkey(text: str) -> tuple[int, int]:
 
 
 class HandDetector:
-    """Tells the user's own mouse use apart from input sent by a program."""
-
     def __init__(self) -> None:
         self._moved = 0
 
     def is_user(self, message: int, flags: int, from_cursor: int) -> bool:
-        """from_cursor is how far the event moves the pointer, in pixels."""
         if flags & _SENT_BY_PROGRAM:
             return False
         if message != _MOUSE_MOVED:
-            return True  # a real click or scroll
+            return True
         self._moved += from_cursor
         return self._moved >= _PIXELS_THAT_COUNT
 
@@ -112,7 +106,6 @@ class UserGuard:
 
     @contextmanager
     def watch_mouse(self) -> Iterator[None]:
-        """While active, any real mouse use stops everything."""
         self._ask(_WATCH)
         try:
             yield
@@ -134,7 +127,7 @@ class UserGuard:
     def _run(self) -> None:
         self._thread_id = _kernel32.GetCurrentThreadId()
         message = wintypes.MSG()
-        _user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)  # creates the message queue
+        _user32.PeekMessageW(ctypes.byref(message), None, 0, 0, 0)
         use_real_pixels()
         flags, code = self._hotkey
         if not _user32.RegisterHotKey(None, 1, flags | _NO_REPEAT, code):

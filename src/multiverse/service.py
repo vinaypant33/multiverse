@@ -1,8 +1,3 @@
-"""One place that runs tasks for the app, voice and the local API.
-
-Only one task runs at a time. Questions wait here until any of them answers.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -30,19 +25,16 @@ from multiverse.tools import Toolbox
 logger = logging.getLogger(__name__)
 
 QUESTION_SECONDS = 600.0
-MODEL_IDLE_SECONDS = 300.0  # then the graphics card is free for other programs
-# Called with the kind of event and its data, always from the service's own loop.
+MODEL_IDLE_SECONDS = 300.0
 Watcher = Callable[[str, dict[str, Any]], None]
 
 
 class BusyError(MultiverseError):
-    """Another task is running."""
+    pass
 
 
 @dataclass
 class Question:
-    """Something the user must decide or answer."""
-
     id: int
     task_id: int
     kind: Literal["approval", "question"]
@@ -61,8 +53,6 @@ class Question:
 
 @dataclass
 class SpokenHelper:
-    """Lets voice control answer the questions of tasks it started."""
-
     approve: Callable[[ApprovalRequest], Awaitable[bool]]
     ask: Callable[[str], Awaitable[str | None]]
 
@@ -86,7 +76,7 @@ class Service:
         self.learning = learning
         self._unjudged: dict[int, tuple[str, AgentResult]] = {}
         self._recording: tuple[Recorder, Toolbox] | None = None
-        self._reserved = ""  # why no task may start now
+        self._reserved = ""
         self._watchers: list[Watcher] = []
         self._questions: dict[int, Question] = {}
         self._question_ids = itertools.count(1)
@@ -99,8 +89,6 @@ class Service:
         self._model_for: Any = None
         self._unloading: asyncio.Task[None] | None = None
 
-    # Events
-
     def watch(self, watcher: Watcher) -> None:
         self._watchers.append(watcher)
 
@@ -111,11 +99,8 @@ class Service:
             except Exception:
                 logger.exception("An event could not be delivered.")
 
-    # Tasks
-
     @property
     def current(self) -> int | None:
-        """The number of the running task."""
         return self._task_id if self._running and not self._running.done() else None
 
     @property
@@ -123,11 +108,10 @@ class Service:
         return bool(self._agent and self._agent.is_paused)
 
     def start(self, goal: str, profile: str, source: str = "app", url: str = "") -> int:
-        """Start a task and return its number at once."""
         self._refuse_if_busy()
         if not goal.strip():
             raise ValueError("The goal is empty.")
-        self.manager.get(profile)  # refuses unknown profiles
+        self.manager.get(profile)
         self.stop_signal.resume()
         self._task_id = self.history.start(source, profile, goal)
         self._source = source
@@ -176,14 +160,13 @@ class Service:
         self.history.finish(task_id, result)
         judge = bool(self.preferences.learn and self.learning and result.steps)
         if judge:
-            self._unjudged = {task_id: (goal, result)}  # only the last one, only in memory
+            self._unjudged = {task_id: (goal, result)}
         self._tell(
             "finished", task_id=task_id, status=result.status, answer=result.answer, judge=judge
         )
         return result
 
     async def _get_model(self) -> ModelServer:
-        """The same model stays loaded between tasks that follow each other."""
         if self._unloading:
             self._unloading.cancel()
         settings = self.preferences.agent()
@@ -208,7 +191,6 @@ class Service:
         await self._close_model()
 
     async def _open(self, name: str) -> Any:
-        """The open browser of a profile, or a new one."""
         for profile in self.manager.opened():
             if profile.name.lower() == name.lower():
                 return profile
@@ -224,12 +206,10 @@ class Service:
         }
         self._tell("step", task_id=task_id, **shown)
 
-    # Control, for the app, voice and API alike
-
     def stop(self, reason: str = "You stopped it.") -> bool:
         if self.current is None and not self._reserved:
             return False
-        self.stop_signal.stop(reason)  # this also takes back an open question
+        self.stop_signal.stop(reason)
         return True
 
     def pause(self) -> None:
@@ -245,13 +225,10 @@ class Service:
     async def go_back(self) -> bool:
         return bool(self._tools and (await self._tools.run("go_back")).success)
 
-    # Questions
-
     def questions(self) -> list[Question]:
         return list(self._questions.values())
 
     def answer(self, number: int, answer: bool | str | None) -> bool:
-        """Answer a question. An approval needs True; anything else means no."""
         question = self._questions.pop(number, None)
         if question is None or question.answer.done():
             return False
@@ -282,7 +259,6 @@ class Service:
         return self.helper is not None and self._source == "voice"
 
     async def _first_answer(self, question: Question, spoken: Awaitable[Any] | None) -> Any:
-        """The answer from the screen or by voice, whichever comes first."""
         self._questions[question.id] = question
         self._tell("question", **question.to_dict())
         ways: set[asyncio.Future[Any]] = {question.answer}
@@ -299,10 +275,7 @@ class Service:
             if self._questions.pop(question.id, None):
                 self._tell("answered", id=question.id)
 
-    # Learning
-
     def judge(self, task_id: int, correct: bool | None) -> bool:
-        """The user's answer to "Was this correct?". None keeps nothing."""
         goal, result = self._unjudged.pop(task_id, ("", None))
         if result is None or correct is None or self.learning is None:
             return False
@@ -310,7 +283,6 @@ class Service:
         return True
 
     async def start_recording(self, goal: str, profile: str, url: str = "") -> None:
-        """Watch the user do a task in the browser of a profile."""
         self._refuse_if_busy()
         if self.learning is None or not self.preferences.learn:
             raise MultiverseError("Learning is turned off.")
@@ -331,7 +303,6 @@ class Service:
         self._recording = (recorder, tools)
 
     async def finish_recording(self, answer: str | None) -> int:
-        """Keep the demonstration and return its number of steps. None throws it away."""
         if self._recording is None:
             raise MultiverseError("Nothing is being recorded.")
         (recorder, tools), self._recording = self._recording, None
@@ -348,14 +319,11 @@ class Service:
             await tools.close()
             self._reserved = ""
 
-    # New models
-
     async def compare_models(self, candidate: str, book: ReleaseBook) -> Decision:
-        """Test a new model against the one in use. This takes many minutes."""
         self._refuse_if_busy()
         self._reserved = "Two models are being compared. Wait or stop it first."
         self.stop_signal.resume()
-        await self._close_model()  # both models would not fit on the graphics card
+        await self._close_model()
         done = 0
 
         async def examine(model: str) -> Report:
@@ -387,8 +355,6 @@ class Service:
 
 
 class VoiceBridge:
-    """Shows the service to the voice assistant as if it were one agent."""
-
     def __init__(self, service: Service, profile: Callable[[], str]) -> None:
         self._service, self._profile = service, profile
         self.stop = service.stop_signal
@@ -404,7 +370,6 @@ class VoiceBridge:
         self._service.resume()
 
     async def run(self, goal: str, arguments: Any = None) -> Any:
-        """Both a goal for the agent and the one tool that voice uses directly."""
         if goal == "go_back":
             return _Outcome(await self._service.go_back())
         try:

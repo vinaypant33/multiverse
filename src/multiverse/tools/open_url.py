@@ -1,5 +1,3 @@
-"""Open a web address in the current tab."""
-
 from __future__ import annotations
 
 import re

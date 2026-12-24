@@ -1,5 +1,3 @@
-"""Method 2: look at the screen, use the real mouse, and check the result."""
-
 from __future__ import annotations
 
 import asyncio
@@ -35,8 +33,8 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 MAX_ATTEMPTS = 3
-_CLEAR_CHANGE = 40  # pixels; a blinking text cursor is smaller
-_SAME_PLACE = 200  # pixels around the target that may differ after an approval
+_CLEAR_CHANGE = 40
+_SAME_PLACE = 200
 _CAPTCHA = re.compile(r"captcha|not a robot|are (?:you )?human|रोबोट", re.IGNORECASE)
 _ASK_USER = "Please do this step yourself, or describe the target differently."
 
@@ -45,13 +43,11 @@ _ASK_USER = "Please do this step yourself, or describe the target differently."
 class View:
     window: PageWindow
     image: Image.Image
-    scale: float  # real pixels per page unit
+    scale: float
 
 
 @dataclass
 class _Report:
-    """Why the fallback was needed and how it went."""
-
     tool: str
     reason: str
     attempts: list[str] = field(default_factory=list)
@@ -84,8 +80,6 @@ class VisionFallback:
     async def _on_desktop(self, work: Callable[[], T]) -> T:
         return await asyncio.get_running_loop().run_in_executor(self._thread, work)
 
-    # Public actions
-
     async def click(
         self,
         context: ToolContext,
@@ -97,11 +91,6 @@ class VisionFallback:
         approved: bool = False,
         expected: str = "",
     ) -> dict[str, Any]:
-        """Find the target on the screen and click it with the real mouse.
-
-        ref is set if the target is a known element. The click must then land
-        on that element, because it is what the user may have approved.
-        """
         if _CAPTCHA.search(target):
             raise ToolError("needs_user", "CAPTCHAs must be completed by the user.")
         report = _Report(tool, f"{reason.code}: {reason}")
@@ -117,8 +106,6 @@ class VisionFallback:
     async def type_text(
         self, context: ToolContext, ref: ElementRef, text: str, reason: ToolError
     ) -> None:
-        """Replace the text of a field with the real keyboard. The caller checks it."""
-        # Enter could send a message, so line breaks are never typed as keys.
         if "\n" in text or "\r" in text:
             raise reason
         await self.click(context, ref.label, reason, tool="type_text", ref=ref, approved=True)
@@ -132,10 +119,7 @@ class VisionFallback:
         with self._guard.watch_mouse():
             await self._on_desktop(lambda: real_input.replace_text(text, check))
 
-    # Steps
-
     async def look(self, context: ToolContext, page: Page) -> View:
-        """Bring the browser to the front and picture its page area."""
         await page.tab.send("Page.bringToFront")
         state = await page.call(await page.main_frame(), "page_state")
         width, height = state["width"] * state["scale"], state["height"] * state["scale"]
@@ -177,7 +161,7 @@ class VisionFallback:
         wrong: list[tuple[float, float]] = []
         for attempt in range(1, MAX_ATTEMPTS + 1):
             if ref is not None:
-                await context.call(ref, "locate", ref.role, ref.name, True)  # scrolls to it
+                await context.call(ref, "locate", ref.role, ref.name, True)
             view = await self.look(context, page)
             found = await self._client.locate(view.image, target, wrong)
             if found is None:
@@ -214,7 +198,7 @@ class VisionFallback:
                 report.attempts.append("the click changed nothing")
                 wrong.append((found.x, found.y))
                 if asked or approved:
-                    break  # never repeat something the user approved once
+                    break
                 continue
             if expected:
                 after = await self.look(context, page)
@@ -244,7 +228,6 @@ class VisionFallback:
     async def _ask_if_needed(
         context: ToolContext, page: Page, target: str, found: Located, place: dict[str, Any]
     ) -> bool:
-        """Apply the approval rules to the description, the label and the page."""
         control = place.get("control")
         if control and control["type"] == "file":
             raise ToolError("needs_user", "Choosing a file must be done by the user.")
@@ -286,7 +269,7 @@ class VisionFallback:
         window = view.window
         area = await self._on_desktop(window.area)
         if (area.width, area.height) != view.image.size:
-            return {"changed": False, "effects": []}  # resized meanwhile, so look again
+            return {"changed": False, "effects": []}
         x, y = area.to_screen(found.x, found.y)
 
         def check() -> None:
@@ -301,7 +284,6 @@ class VisionFallback:
 
         with self._guard.watch_mouse():
             await self._on_desktop(lambda: real_input.move_to(x, y, check))
-            # Compare from here on, so that hover effects do not count as a result.
             await asyncio.sleep(0.25)
             first = await self._picture(context, page, window, view.scale)
             await asyncio.sleep(0.25)
@@ -317,7 +299,6 @@ class VisionFallback:
         return {"changed": bool(outcome.effects or seen or arrived), **outcome.to_result()}
 
     def _write(self, report: _Report, success: bool, seconds: float) -> None:
-        """Add one line to the local log. It contains no page text or typed text."""
         logger.info("Vision fallback for %s. Reason: %s", report.tool, report.reason)
         line = {
             "time": datetime.now().astimezone().isoformat(timespec="seconds"),

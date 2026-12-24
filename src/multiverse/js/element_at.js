@@ -1,4 +1,3 @@
-// What is at a point of this frame: a nested frame, or the control around it.
 function (x, y) {
   const mv = globalThis.multiverse;
   const hit = mv.elementAt(x, y);

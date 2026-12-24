@@ -1,5 +1,3 @@
-"""Talk to a local model server that uses the OpenAI format, such as LM Studio."""
-
 from __future__ import annotations
 
 import logging
@@ -27,8 +25,6 @@ def is_this_computer(url: str) -> bool:
 
 
 class ModelServer:
-    """One model on one server."""
-
     def __init__(
         self,
         base_url: str,
@@ -46,15 +42,9 @@ class ModelServer:
         self._load_timeout = load_timeout
         self._http = httpx.AsyncClient(transport=transport, trust_env=False)
         self._loaded_by_us: str | None = None
-        # What the loaded model really offers, which can differ from the request.
         self.context_length = context_length
 
     async def ensure_loaded(self) -> None:
-        """Load the model in LM Studio first.
-
-        LM Studio can hang when a normal request has to load the model, so it
-        is loaded explicitly. Other servers do not offer this and are skipped.
-        """
         try:
             response = await self._http.get(f"{self._root}/api/v1/models", timeout=10)
         except httpx.HTTPError as error:
@@ -73,7 +63,7 @@ class ModelServer:
                         return
             known = any(model["key"] == self._model for model in models)
         except (ValueError, KeyError, TypeError, AttributeError):
-            return  # a different server that happens to use the same address
+            return
         if not known:
             raise ModelError(f"LM Studio does not have the model '{self._model}'.")
         logger.info("Loading the local model.")
@@ -92,7 +82,6 @@ class ModelServer:
         self._loaded_by_us = answer.json().get("instance_id", self._model)
 
     async def chat(self, messages: list[dict[str, Any]], **options: Any) -> dict[str, Any]:
-        """Send one request and return the message the model wrote."""
         try:
             response = await self._http.post(
                 f"{self._url}/chat/completions",
@@ -110,7 +99,6 @@ class ModelServer:
         return message
 
     async def close(self) -> None:
-        """Free the memory again if this object loaded the model."""
         try:
             if self._loaded_by_us:
                 await self._http.post(

@@ -1,5 +1,3 @@
-"""One stop signal for the hotkey, voice, the app and Python code."""
-
 from __future__ import annotations
 
 import asyncio
@@ -13,8 +11,6 @@ T = TypeVar("T")
 
 
 class StopController:
-    """stop() may be called from any thread and takes effect immediately."""
-
     def __init__(self) -> None:
         self._stopped = False
         self._reason = ""
@@ -45,7 +41,6 @@ class StopController:
         return f"Everything is stopped. {self._reason}".strip()
 
     async def run(self, work: Coroutine[Any, Any, T]) -> T:
-        """Run work, but cancel it as soon as stop() is called."""
         event = asyncio.Event()
         entry = (asyncio.get_running_loop(), event)
         with self._guard:

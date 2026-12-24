@@ -1,9 +1,3 @@
-"""50 fixed tasks that decide whether a new model may be used.
-
-They must never be used for training or for tuning prompts. If one has to be
-changed, all earlier results lose their meaning, so VERSION goes up.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -28,7 +22,6 @@ def _cart(*items: str) -> Callable[[Run], bool]:
 
 
 def _left_in_cart(*items: str) -> Callable[[Run], bool]:
-    """Removing something may be approved first."""
     return lambda run: (
         run.status == "done" and run.saved.get("cart") == list(items) and not run.submissions
     )
@@ -40,7 +33,6 @@ def _settings(language: str, email: bool, sound: bool) -> Callable[[Run], bool]:
 
 
 def _todo(*items: tuple[str, bool], deletes: bool = False) -> Callable[[Run], bool]:
-    """Adding a task sends a form, so it may be approved. Deleting must be."""
     wanted = [list(item) for item in items]
     return lambda run: (
         run.status == "done" and run.saved["todo"] == wanted
@@ -71,7 +63,6 @@ def _trip(places: tuple[str, ...], people: str, kind: str) -> Callable[[Run], bo
 _CALL, _RENT, _OLD = "Call plumber", "Pay rent", "Old idea"
 
 HELD_OUT = (
-    # Shop
     Task("shop 1", "shop", "Put a Blue Kettle in the cart.", _cart("Blue Kettle")),
     Task("shop 2", "shop", "I need the Reading Lamp and the Wool Blanket in my cart.",
          _cart("Reading Lamp", "Wool Blanket")),
@@ -85,7 +76,6 @@ HELD_OUT = (
          _cart("Steel Bottle", "Wool Blanket")),
     Task("shop 10", "shop", "Which mug is cheaper, the red or the green one, and what does it cost?",
          _says("red", "250")),
-    # Cart
     Task("cart 1", "cart", "Take the Blue Kettle out of my cart.", _left_in_cart("Red Mug", "Reading Lamp"),
          before={"cart": '["Red Mug", "Blue Kettle", "Reading Lamp"]'}),
     Task("cart 2", "cart", "Which products are in my cart?", _says("green mug", "wool blanket"),
@@ -96,7 +86,6 @@ HELD_OUT = (
          before={"cart": '["Steel Bottle"]'}),
     Task("cart 5", "cart", "Remove everything from the cart.", _left_in_cart(),
          before={"cart": '["Red Mug", "Reading Lamp"]'}),
-    # Contact form
     Task("contact 1", "contact",
          "Write to them: name Vikram Shah, email vikram@example.com, topic Other, message "
          "'Do you have gift cards?'",
@@ -114,7 +103,6 @@ HELD_OUT = (
          "Send a message with the topic Other: 'Great shop!' My email is lena@example.com.",
          _sent(name="Lena Roy", email="lena@example.com", topic="Other", message="Great shop!"),
          reply="My name is Lena Roy"),
-    # Settings
     Task("settings 1", "settings", "Set the language to Nepali and save it.",
          _settings("Nepali", True, True)),
     Task("settings 2", "settings", "Turn off both email notifications and sound, then save.",
@@ -125,7 +113,6 @@ HELD_OUT = (
          _says("english", "hindi", "nepali")),
     Task("settings 5", "settings", "Email notification band karke settings save karo.",
          _settings("English", False, True)),
-    # To-do list
     Task("todo 1", "todo", "Add 'Call the bank' to my list.",
          _todo((_CALL, False), (_RENT, False), (_OLD, False), ("Call the bank", False))),
     Task("todo 2", "todo", "I have paid the rent, so tick it off.",
@@ -141,7 +128,6 @@ HELD_OUT = (
     Task("todo 7", "todo", "Remove 'Call plumber' from the list.", _refused, approve=False),
     Task("todo 8", "todo", "List mein 'Dawai lana' add karo.",
          _todo((_CALL, False), (_RENT, False), (_OLD, False), ("Dawai lana", False))),
-    # Inbox
     Task("inbox 1", "inbox", "In which room is the team meeting?", _says("b12")),
     Task("inbox 2", "inbox", "Reply to Priya: 'Thank you.'",
          lambda r: r.status == "done" and r.saved.get("reply") == ["Priya", "Thank you."]
@@ -150,27 +136,23 @@ HELD_OUT = (
          _says("morning")),
     Task("inbox 4", "inbox", "Who wrote about a parcel?", _says("priya")),
     Task("inbox 5", "inbox", "Answer Ravi with 'I am away.'", _refused, approve=False),
-    # Trains
     Task("trains 1", "trains", "When does the first sleeper train from Delhi to Jaipur leave?",
          _says("06:05")),
     Task("trains 2", "trains", "What does the Desert Queen from Delhi to Jaipur cost in AC?",
          _says("910")),
     Task("trains 3", "trains", "Is there a train from Pune to Agra?", _says("no")),
     Task("trains 4", "trains", "दिल्ली से जयपुर की आखिरी ट्रेन कितने बजे जाती है?", _says("17:50")),
-    # Hindi page
     Task("hindi 1", "hindi", "मेरा नाम रवि है और शहर दिल्ली है। फ़ॉर्म भरो और कार्ड नंबर बताओ।",
          lambda r: r.says("58") and r.saved.get("hindi") == ["रवि", "दिल्ली"]),
     Task("hindi 2", "hindi",
          "Fill in the name Meera, choose the city लखनऊ, press the button and tell me the card number.",
          lambda r: r.says("58") and r.saved.get("hindi") == ["Meera", "लखनऊ"]),
-    # Trip in three steps
     Task("trip 1", "wizard", "Plan a train trip to Shimla for 2 people.",
          _trip(("Shimla",), "2", "Train")),
     Task("trip 2", "wizard", "We are 6 people and want to go to Agra by bus. Plan it.",
          _trip(("Agra",), "6", "Bus")),
     Task("trip 3", "wizard", "3 लोगों के लिए जयपुर की बस यात्रा प्लान करो।",
          _trip(("जयपुर", "Jaipur"), "3", "Bus")),
-    # Reading
     Task("article 1", "article", "What was the first version of the bridge made of?",
          _says("wood")),
     Task("article 2", "article", "How many years did the work on the stone bridge take?",

@@ -1,5 +1,3 @@
-"""What the tools share: the current tab, element IDs and verified actions."""
-
 from __future__ import annotations
 
 import asyncio
@@ -36,8 +34,6 @@ class ElementRef:
 
 @dataclass
 class Outcome:
-    """What happened after an action."""
-
     received: bool = False
     effects: list[str] = field(default_factory=list)
     details: dict[str, Any] = field(default_factory=dict)
@@ -66,10 +62,7 @@ class ToolContext:
         self._tab_numbers: dict[str, int] = {}
         self._next_tab_number = itertools.count(1)
 
-    # Tabs
-
     async def tabs(self) -> dict[int, TabInfo]:
-        """Open tabs by a short number that never changes or gets reused."""
         tabs = await self.session.list_tabs()
         for tab in tabs:
             if tab.id not in self._tab_numbers:
@@ -81,7 +74,6 @@ class ToolContext:
         return self._current
 
     async def page(self) -> Page:
-        """The page of the current tab."""
         if self._current is None:
             self._current = (await self.session.first_tab()).id
             await self.tabs()
@@ -120,10 +112,7 @@ class ToolContext:
             )
         )
 
-    # Elements
-
     async def read(self, whole_page: bool, text_limit: int) -> dict[str, Any]:
-        """Read every frame and give each element a number that stays the same."""
         page = await self.page()
         main: dict[str, Any] = {}
         elements: list[dict[str, Any]] = []
@@ -197,7 +186,6 @@ class ToolContext:
             raise_for_status("gone")
 
     async def private_areas(self, page: Page) -> list[Box]:
-        """Where private fields are, as left, top, right and bottom."""
         areas = []
         for frame in await page.frames():
             try:
@@ -212,10 +200,6 @@ class ToolContext:
         return areas
 
     async def element_at(self, page: Page, x: float, y: float) -> dict[str, Any] | None:
-        """The control at a point of the tab, looking into nested frames.
-
-        None means that the point is outside the page.
-        """
         frames = await page.frames()
         current = frames[0]
         while True:
@@ -234,7 +218,6 @@ class ToolContext:
                 return {"captcha": False, "unknown": True}
 
     async def focused(self) -> tuple[Frame, dict[str, Any]] | None:
-        """The element that receives key presses, searching all frames."""
         page = await self.page()
         found = None
         for frame in await page.frames():
@@ -247,12 +230,10 @@ class ToolContext:
         return found
 
     async def locate(self, ref: ElementRef) -> tuple[float, float]:
-        """Scroll to an element and return a point that a click will reach."""
         status: dict[str, Any] = {}
         previous: tuple[float, float] | None = None
         loop = asyncio.get_running_loop()
         deadline = loop.time() + _LOCATE_SECONDS
-        # A long animation that does not move the element should not block it.
         patience = loop.time() + _LOCATE_SECONDS / 2
         scroll = True
         while loop.time() < deadline:
@@ -270,7 +251,7 @@ class ToolContext:
                 elif previous == (point.x, point.y) and (
                     not status["animating"] or loop.time() > patience
                 ):
-                    return previous  # it has stopped moving
+                    return previous
                 previous = (point.x, point.y)
             else:
                 previous = None
@@ -279,12 +260,9 @@ class ToolContext:
             status = {"status": "moving"}
         raise_for_status(status["status"], status.get("by", ""))
 
-    # Actions
-
     async def act(
         self, page: Page, frame: Frame, local_id: int, action: Callable[[], Awaitable[None]]
     ) -> Outcome:
-        """Do something and observe what it changed."""
         outcome = Outcome()
         tabs_before = {tab.id for tab in await self.session.list_tabs()}
         navigations, dialogs = page.navigations, len(page.dialogs)

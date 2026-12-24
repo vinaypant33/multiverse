@@ -1,5 +1,3 @@
-"""One global hotkey, for push-to-talk."""
-
 from __future__ import annotations
 
 import ctypes
@@ -16,8 +14,6 @@ _HOTKEY_MESSAGE, _QUIT, _NO_REPEAT = 0x0312, 0x0012, 0x4000
 
 
 class Hotkey:
-    """Calls on_press from its own thread each time the hotkey is pressed."""
-
     def __init__(self, text: str, on_press: Callable[[], None]) -> None:
         self._text, self._keys, self._on_press = text, parse_hotkey(text), on_press
         self._thread: threading.Thread | None = None

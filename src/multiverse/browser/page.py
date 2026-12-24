@@ -1,5 +1,3 @@
-"""One tab seen as a page: its frames, scripts, dialogs and loading state."""
-
 from __future__ import annotations
 
 import asyncio
@@ -14,7 +12,6 @@ from multiverse.errors import CdpError, FrameGoneError, MultiverseError
 
 _WORLD = "multiverse"
 _MAX_FRAMES = 25
-# Input may wait behind a dialog while the user decides what to answer.
 _INPUT_TIMEOUT = 180.0
 
 
@@ -45,8 +42,6 @@ class FramePoint:
 
 
 class Page:
-    """Runs the prewritten snippets in every frame of one tab."""
-
     def __init__(self, session: BrowserSession, tab: Tab, answer: DialogHandler) -> None:
         self.tab = tab
         self.dialogs: list[Dialog] = []
@@ -54,7 +49,7 @@ class Page:
         self.loading = False
         self._connection = session.connection
         self._answer = answer
-        self._child_sessions: dict[str, tuple[str, str]] = {}  # session: (frame, parent session)
+        self._child_sessions: dict[str, tuple[str, str]] = {}
         self._contexts: dict[tuple[str, str, str], int] = {}
         self._subscriptions: list[Callable[[], None]] = []
         self._watches_user = False
@@ -66,7 +61,6 @@ class Page:
         self._on("Page.frameStartedLoading", self._started_loading)
         self._on("Page.frameStoppedLoading", self._stopped_loading)
         await self._start_session(self.tab.session_id)
-        # Lets fields keep the focus even when the window is not in front.
         await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
 
     def stop(self) -> None:
@@ -88,7 +82,7 @@ class Page:
             try:
                 await self._start_session(child)
             except MultiverseError:
-                self._child_sessions.pop(child, None)  # the frame has already gone
+                self._child_sessions.pop(child, None)
 
         def detached(event: dict[str, Any]) -> None:
             self._child_sessions.pop(event["sessionId"], None)
@@ -106,8 +100,6 @@ class Page:
         self, session_id: str, method: str, params: dict[str, Any] | None = None, timeout: float = 30
     ) -> dict[str, Any]:
         return await self._connection.send(method, params, session_id=session_id, timeout=timeout)
-
-    # Events
 
     def _is_main(self, frame_id: str) -> bool:
         return frame_id == self.tab.id
@@ -138,10 +130,9 @@ class Page:
             try:
                 await self.tab.send("Page.handleJavaScriptDialog", {"accept": accept})
             except CdpError:
-                pass  # the user already answered it in the browser
+                pass
 
     async def settle(self, timeout: float = 15.0) -> bool:
-        """Wait while the page is loading. False if it is still loading."""
         try:
             async with asyncio.timeout(timeout):
                 while self.loading:
@@ -150,10 +141,7 @@ class Page:
             return False
         return True
 
-    # Frames and scripts
-
     async def frames(self) -> list[Frame]:
-        """All frames, parents before children."""
         found: dict[str, Frame] = {}
 
         async def add(session_id: str, parent: Frame | None) -> None:
@@ -179,7 +167,7 @@ class Page:
                     parent = await self._parent_frame(frame_id, parent_session, found)
                     await add(session_id, parent)
                 except MultiverseError:
-                    continue  # frames can disappear at any moment
+                    continue
             if not progress:
                 break
         return list(found.values())[:_MAX_FRAMES]
@@ -187,7 +175,6 @@ class Page:
     async def _parent_frame(
         self, frame_id: str, parent_session: str, found: dict[str, Frame]
     ) -> Frame:
-        """Find which known frame contains the <iframe> of a separate process."""
         owner = await self._send(parent_session, "DOM.getFrameOwner", {"frameId": frame_id})
         for frame in found.values():
             if frame.session_id != parent_session:
@@ -203,7 +190,7 @@ class Page:
                 )
                 return frame
             except CdpError:
-                continue  # the node belongs to another document
+                continue
         raise FrameGoneError("A frame of the page has gone.")
 
     async def main_frame(self) -> Frame:
@@ -225,7 +212,6 @@ class Page:
         return self._contexts[key]
 
     async def call(self, frame: Frame, snippet: str, *arguments: Any) -> Any:
-        """Run a snippet in a frame and return its JSON result."""
         try:
             context = await self._context(frame)
             return await self._run(
@@ -252,21 +238,18 @@ class Page:
         )
         if "exceptionDetails" in outcome:
             details = outcome["exceptionDetails"]
-            # The text may quote page content, so only the position is reported.
             raise MultiverseError(
                 f"The snippet '{snippet}' failed at line {details.get('lineNumber', 0) + 1}."
             )
         return outcome["result"].get("value")
 
     async def watch_user(self, on_action: Callable[[dict[str, Any]], None]) -> None:
-        """Report clicks and typing of the user, also just before a page changes."""
         if not self._watches_user:
             def called(event: dict[str, Any]) -> None:
                 if event["name"] == "multiverseRecord":
                     on_action(json.loads(event["payload"]))
 
             self._on("Runtime.bindingCalled", called)
-            # Only the isolated world gets this function, so the page cannot call it.
             await self.tab.send(
                 "Runtime.addBinding",
                 {"name": "multiverseRecord", "executionContextName": _WORLD},
@@ -276,7 +259,6 @@ class Page:
             await self.call(frame, "record")
 
     async def to_viewport(self, frame: Frame, x: float, y: float) -> FramePoint:
-        """Convert a point inside a frame to a point in the browser tab."""
         visible = on_screen = reachable = True
         current = frame
         while current.parent is not None:
@@ -304,8 +286,6 @@ class Page:
             reachable = reachable and point["reachable"]
             current = parent
         return FramePoint(x, y, visible, on_screen, reachable)
-
-    # Real input events, sent through the browser
 
     async def click_at(self, x: float, y: float) -> None:
         base = {"x": x, "y": y, "button": "left", "clickCount": 1}

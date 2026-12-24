@@ -1,4 +1,3 @@
-// List interactive elements, those on screen first in page order.
 function (wholePage, textLimit) {
   const mv = globalThis.multiverse;
   const all = mv.interactive();

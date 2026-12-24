@@ -1,5 +1,3 @@
-"""Vision fallback for tests: the browser's own picture and input, no real mouse."""
-
 import base64
 import io
 
@@ -9,8 +7,6 @@ from multiverse.vision.fallback import View, VisionFallback
 
 
 class HiddenDesktop(VisionFallback):
-    """Uses the browser's own picture and input instead of the desktop."""
-
     clicks = 0
 
     def start(self):

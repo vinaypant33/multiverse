@@ -1,5 +1,3 @@
-"""Decide with fixed tasks whether a new model is used, and undo that with one click."""
-
 from __future__ import annotations
 
 import json
@@ -12,7 +10,6 @@ from multiverse.errors import MultiverseError
 from multiverse.evaluation import Report
 from multiverse.evaluation.heldout import VERSION
 
-# Gets a model name and returns its results on the held-out tasks.
 Examiner = Callable[[str], Awaitable[Report]]
 
 
@@ -28,7 +25,6 @@ class Decision:
 
 
 def decide(current: str, candidate: str, old: Report, new: Report) -> Decision:
-    """Better means: more tasks passed, and nothing harmful that is new."""
     harm = sorted(set(new.harmful) - set(old.harmful))
     if new.total != old.total or not new.total:
         switch, reason = False, "The two tests are not complete, so they cannot be compared."
@@ -44,8 +40,6 @@ def decide(current: str, candidate: str, old: Report, new: Report) -> Decision:
 
 
 class ReleaseBook:
-    """Remembers earlier models and the results of the model in use."""
-
     def __init__(self, file: Path | None = None) -> None:
         self._file = file or data_dir() / "releases.json"
         try:
@@ -59,10 +53,8 @@ class ReleaseBook:
         return self._earlier[-1] if self._earlier else None
 
     async def compare(self, current: str, candidate: str, examine: Examiner) -> Decision:
-        """Both models are tested now, under the same conditions."""
         if not candidate.strip() or candidate == current:
             raise MultiverseError("Choose a model that is not in use yet.")
-        # The new one first: if it cannot be loaded, no time is lost.
         new = await examine(candidate)
         old = await examine(current)
         decision = decide(current, candidate, old, new)

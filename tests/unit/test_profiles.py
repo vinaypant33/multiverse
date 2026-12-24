@@ -132,3 +132,21 @@ async def test_delete_that_stays_blocked_keeps_the_profile(manager, tmp_path, mo
         with pytest.raises(ProfileError):
             await manager.delete("held", confirm=True)
     assert manager.get("held").name == "held"
+
+
+async def test_open_creates_a_missing_profile_only_when_asked(manager, monkeypatch):
+    class Started(Exception):
+        pass
+
+    async def start(*arguments, **options):
+        raise Started
+
+    monkeypatch.setattr("multiverse.profiles.manager.BrowserSession.start", start)
+    monkeypatch.setattr("multiverse.profiles.manager.find_browser", lambda kind: kind)
+    with pytest.raises(ProfileNotFoundError):
+        await manager.open("new")
+    assert manager.list() == []
+    for _ in range(2):
+        with pytest.raises(Started):
+            await manager.open("new", create=True)
+    assert [profile.name for profile in manager.list()] == ["new"]

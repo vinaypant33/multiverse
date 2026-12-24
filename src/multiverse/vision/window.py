@@ -1,9 +1,3 @@
-"""Find the browser window on the desktop and take pictures of its page area.
-
-All functions must run in a thread prepared with use_real_pixels(), so that
-Windows display scaling cannot shift any coordinate.
-"""
-
 from __future__ import annotations
 
 import ctypes
@@ -50,7 +44,6 @@ _user32.MonitorFromPoint.restype = wintypes.HMONITOR
 
 
 def use_real_pixels() -> None:
-    """Make this thread work in real pixels on every monitor."""
     if not _user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4)):
         raise VisionError("This version of Windows does not support per-monitor scaling.")
 
@@ -77,7 +70,6 @@ class PageWindow:
     def bring_to_front(self) -> None:
         if _user32.IsIconic(self.window):
             _user32.ShowWindow(self.window, _RESTORE)
-        # Windows may refuse to change the active window, but allows raising one.
         for position in (_TOPMOST, _NOT_TOPMOST):
             _user32.SetWindowPos(self.window, position, 0, 0, 0, 0, _KEEP_PLACE_AND_SHOW)
         _user32.SetForegroundWindow(self.window)
@@ -125,10 +117,8 @@ def _windows_of(process_id: int) -> list[int]:
 
 
 def find_page_window(process_id: int, width: float, height: float) -> PageWindow | None:
-    """Find the window that shows a page of this size, in real pixels."""
     matches: list[PageWindow] = []
     for window in _windows_of(process_id):
-
         def visit(child: int, _: int, window: int = window) -> bool:
             if _class_name(child) == _PAGE_CLASS and _user32.IsWindowVisible(child):
                 candidate = PageWindow(window, child)

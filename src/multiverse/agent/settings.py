@@ -1,5 +1,3 @@
-"""Which model the agent uses and how long it may work."""
-
 from __future__ import annotations
 
 import os
@@ -10,12 +8,10 @@ from multiverse.models import is_this_computer
 
 @dataclass(frozen=True)
 class AgentSettings:
-    """Any local model with tool calling works, on any OpenAI-compatible server."""
-
     base_url: str = "http://localhost:1234/v1"
     model: str = "qwen/qwen3-vl-8b"
     max_steps: int = 25
-    max_seconds: float = 300.0  # without the time spent waiting for the user
+    max_seconds: float = 300.0
     request_timeout: float = 90.0
     load_timeout: float = 120.0
     context_length: int = 8192

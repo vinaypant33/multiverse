@@ -1,5 +1,3 @@
-"""Click an element."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -69,7 +67,7 @@ async def form_problems(context: ToolContext, ref: ElementRef) -> list[dict[str,
     try:
         return await context.call(ref, "form_problems")
     except ToolError:
-        return []  # the page was replaced, so the form did its job
+        return []
 
 
 async def look_and_click(
@@ -89,6 +87,5 @@ TOOL = Tool(
     run,
     check,
     look_and_click,
-    # Only cases in which the first click certainly did not arrive.
     frozenset({"not_verified", "not_ready"}),
 )

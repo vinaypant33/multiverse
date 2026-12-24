@@ -1,5 +1,3 @@
-"""Press a key."""
-
 from __future__ import annotations
 
 from typing import Any, Literal

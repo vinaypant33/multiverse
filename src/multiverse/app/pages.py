@@ -1,5 +1,3 @@
-"""The five screens. They show state and send commands; the engine does the work."""
-
 from __future__ import annotations
 
 from dataclasses import replace
@@ -47,7 +45,6 @@ class ProfilesPage(Page):
         self.body.addLayout(row(self.open, self.close_it, None, self.delete))
         self.problem = label(role="problem")
         self.body.addWidget(self.problem)
-        # The user can close a browser at any time.
         self._timer = QTimer(self, interval=2000)
         self._timer.timeout.connect(lambda: self.isVisible() and self.shown())
         self._timer.start()
@@ -107,8 +104,6 @@ class ProfilesPage(Page):
 
 
 class QuestionBox(QFrame):
-    """What the agent needs from the user, at the top of the Agent page."""
-
     def __init__(self, engine: Engine) -> None:
         super().__init__(objectName="ask")
         self._engine, self.waiting = engine, []
@@ -372,7 +367,6 @@ class VoicePage(Page):
         self._timer.start()
 
     def _hold(self) -> None:
-        """The user is correcting the text, so it no longer starts by itself."""
         self._timer.stop()
         self.go.setText("Start")
 
@@ -471,7 +465,7 @@ class SettingsPage(Page):
             field = QSpinBox(minimum=low, maximum=high, suffix=unit)
             field.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
             field.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            field.wheelEvent = lambda event: event.ignore()  # scrolling must not change it
+            field.wheelEvent = lambda event: event.ignore()
             self._add(form, name, title, field)
 
         def tick(name: str, title: str) -> None:

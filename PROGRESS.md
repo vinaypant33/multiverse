@@ -4,7 +4,7 @@
 
 | Part | Status |
 |---|---|
-| 1. Architecture | Approved 2026-12-23 ([document](docs/ARCHITECTURE.md)) |
+| 1. Architecture | Done ([document](docs/ARCHITECTURE.md)) |
 | 2. Browser connection and profiles | Done |
 | 3. Small tools | Done |
 | 4. Vision fallback | Done |

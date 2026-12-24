@@ -84,14 +84,12 @@ def test_own_input_is_not_mistaken_for_the_user():
     hand = HandDetector()
     assert not any(hand.is_user(move, 1, 500) for _ in range(20))
     assert not hand.is_user(click, 1, 0)
-    assert not hand.is_user(move, 0, 2)  # a knocked desk
+    assert not hand.is_user(move, 0, 2)
     assert hand.is_user(move, 0, 15)
     assert HandDetector().is_user(click, 0, 0)
 
 
 class Server:
-    """Stands in for LM Studio."""
-
     def __init__(self, answer="{}", loaded=False, api=True, load_status=200):
         self.answer, self.loaded, self.api, self.load_status = answer, loaded, api, load_status
         self.calls, self.last = [], None

@@ -1,5 +1,3 @@
-"""Type into a text field."""
-
 from __future__ import annotations
 
 import asyncio
@@ -27,8 +25,6 @@ class TypeText(Arguments):
 
 
 def same_text(actual: str, expected: str) -> bool:
-    """Compare while ignoring how browsers store line breaks and spaces."""
-
     def plain(text: str) -> str:
         lines = text.replace("\r\n", "\n").replace("\u00a0", " ").split("\n")
         return "\n".join(line.rstrip() for line in lines if line.strip())
@@ -76,7 +72,7 @@ async def look_and_type(
     context: ToolContext, arguments: TypeText, reason: ToolError, approved: bool
 ) -> dict[str, Any]:
     if not arguments.clear:
-        raise reason  # the first attempt may have added part of the text already
+        raise reason
     ref = await context.element(arguments.element_id)
     if (await context.inspect(ref))["secret"]:
         raise ToolError(*_PROBLEMS["secret"])

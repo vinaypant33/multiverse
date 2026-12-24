@@ -1,5 +1,3 @@
-"""What the model is told, and the tools it may use."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -20,11 +18,8 @@ Rules:
 - When the goal is reached, or the page already shows the answer, call finish. Put the full answer in it.
 - If the goal cannot be reached, call finish with success false and say why."""
 
-# The agent does these itself, so the model does not need them.
 _AUTOMATIC = {"read_page", "list_tabs", "screenshot"}
 
-# A tool call starts with the name of the tool, so a small model would choose
-# first and think afterwards. It therefore writes a short plan before each call.
 PLAN = """First plan, without calling a tool. Judge by the steps so far and the current page. Write exactly three short lines:
 Done: only what a step above really did, and facts you see on the page
 Missing: the parts of the goal that no step has done yet, or "nothing"
@@ -67,7 +62,6 @@ ASK_USER = _tool(
 
 
 def offered_tools(schemas: list[dict[str, Any]], vision: bool) -> list[dict[str, Any]]:
-    """The tools the model may choose from."""
     hidden = _AUTOMATIC | (set() if vision else {"click_by_description"})
     return [
         schema
@@ -86,7 +80,6 @@ def build_messages(goal: str, history: list[str], page: str) -> list[dict[str, A
 
 
 def build_check(goal: str, history: list[str], page: str, answer: str) -> list[dict[str, Any]]:
-    """Ask for proof before a task counts as done."""
     done = "\n".join(history) or "No step was carried out. Nothing was changed, sent or added."
     text = (
         f"Goal: {goal}\n\nCurrent page:\n<page>\n{page}\n</page>\n\n"

@@ -1,5 +1,3 @@
-"""Return to the previous page."""
-
 from __future__ import annotations
 
 import asyncio
@@ -31,7 +29,7 @@ async def run(context: ToolContext, arguments: GoBack) -> dict[str, Any]:
                         if (await page.call(await page.main_frame(), "page_state"))["ready"]:
                             break
                 except (CdpError, FrameGoneError):
-                    pass  # the old page is still being replaced
+                    pass
                 await asyncio.sleep(0.05)
     except TimeoutError:
         raise ToolError("not_verified", "The previous page did not open.") from None

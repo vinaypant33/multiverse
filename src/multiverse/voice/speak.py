@@ -1,5 +1,3 @@
-"""Speaks Hindi and English with Kokoro, and can be interrupted at any time."""
-
 from __future__ import annotations
 
 import asyncio
@@ -15,7 +13,7 @@ from multiverse.voice.words import is_hindi
 
 logger = logging.getLogger(__name__)
 
-_LIMIT = 400  # a short update, never a lecture
+_LIMIT = 400
 _BLOCK = 2048
 
 
@@ -39,11 +37,10 @@ class Speaker:
         self._kokoro = Kokoro(str(model), str(voices))
         self._stop = threading.Event()
         self._turn = asyncio.Lock()
-        self.spoken = ""  # what is being said, to recognise the own voice
+        self.spoken = ""
         self.is_speaking = False
 
     def sound(self, text: str) -> tuple[object, int]:
-        """The samples and sample rate of a text."""
         hindi = is_hindi(text)
         return self._kokoro.create(
             text,
@@ -70,7 +67,6 @@ class Speaker:
     def _play(self, text: str) -> None:
         import sounddevice
 
-        # Sentence by sentence, so that the first words come quickly.
         for sentence in re.split(r"(?<=[.!?।])\s+", text):
             if self._stop.is_set():
                 return
@@ -89,7 +85,6 @@ class Speaker:
 
 
 def readable(text: str) -> str:
-    """Leave out what nobody wants to hear, such as web addresses."""
     text = re.sub(r"https?://\S+", "", text)
     text = " ".join(re.sub(r"[*_`#<>|\[\]{}]", " ", text).split())
     if len(text) > _LIMIT:

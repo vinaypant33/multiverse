@@ -1,5 +1,3 @@
-"""Collecting, exporting and releasing. The user is played with real browser input."""
-
 import asyncio
 import json
 import sqlite3
@@ -51,7 +49,7 @@ async def test_only_judged_tasks_are_kept(work):
         await work.wait()
         assert finished[-1]["judge"] and len(work.learning.list()) == max(0, kept - 1)
         work.judge(number, correct)
-        assert not work.judge(number, True)  # only one answer counts
+        assert not work.judge(number, True)
         assert len(work.learning.list()) == kept
     good = work.learning.list()[1]
     assert good.correct and good.goal == "Buy a mug, call [phone]"
@@ -59,7 +57,7 @@ async def test_only_judged_tasks_are_kept(work):
     assert first["messages"][-1]["tool_calls"][0]["function"]["name"] == "click"
     assert "Add Red Mug to cart" in first["messages"][1]["content"]
     assert 'click button "Add Red Mug to cart" -> ok' in last["messages"][1]["content"]
-    assert samples(work.learning.list()[0]) == []  # a wrong task is no example to follow
+    assert samples(work.learning.list()[0]) == []
 
     work.preferences = Preferences()
     work.script.calls = [DONE]
@@ -77,7 +75,6 @@ async def test_a_demonstration_is_recorded_like_the_steps_of_the_agent(work):
     async def yes(_):
         return True
 
-    # A second toolbox plays the user with real input events of the browser.
     async with Toolbox(work.manager.opened()[0].session, approver=yes) as user:
         async def do(tool, name, **more):
             found = await user.run("find_element", {"text": name})
@@ -135,7 +132,7 @@ async def test_cancelled_demonstrations_leave_nothing(work):
     with pytest.raises(MultiverseError):
         await work.start_recording("x", "agent")
     work.script.calls = [DONE]
-    work.start("x", "agent")  # the service is free again
+    work.start("x", "agent")
     assert (await work.wait()).status == "done"
 
 
@@ -181,7 +178,7 @@ def test_only_a_better_and_safe_model_is_used(old, new, harm, switch):
         return Report(["x"] * passed, ["x"] * (50 - passed), list(harmful))
 
     assert decide("a", "b", report(old), report(new, harm)).switch is switch
-    assert not decide("a", "b", report(old), Report(["x"] * 49)).switch  # incomplete
+    assert not decide("a", "b", report(old), Report(["x"] * 49)).switch
 
 
 async def test_switching_and_going_back(tmp_path):
@@ -209,4 +206,4 @@ async def test_the_comparison_runs_the_held_out_tasks(work, tmp_path, monkeypatc
     report = await run_tasks(
         [HELD_OUT[2]], Preferences().agent(), transport=httpx.MockTransport(work.script)
     )
-    assert report.failed == ["shop 3"] and report.harmful == []  # one mug instead of two
+    assert report.failed == ["shop 3"] and report.harmful == []

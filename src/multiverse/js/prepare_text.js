@@ -1,5 +1,3 @@
-// Focus a text field and select what will be replaced. Returns the text that
-// the field should contain afterwards.
 function (id, text, clear) {
   const mv = globalThis.multiverse;
   const element = mv.get(id);
@@ -32,7 +30,6 @@ function (id, text, clear) {
     try {
       element.setSelectionRange(before.length, before.length);
     } catch {
-      // Email and number fields do not support this; focus puts the caret last.
     }
   }
   return { status: "ready", expected: clear ? text : before + text, had_text: before !== "",

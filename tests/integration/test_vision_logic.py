@@ -1,5 +1,3 @@
-"""The fallback rules, with a scripted model and without the real mouse."""
-
 import json
 
 import pytest
@@ -15,8 +13,6 @@ pytestmark = pytest.mark.browser
 
 
 class Model:
-    """Answers with prepared positions and remembers what it was asked."""
-
     def __init__(self):
         self.answers, self.asked, self.visible = [], [], True
 

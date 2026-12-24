@@ -1,5 +1,3 @@
-"""The Learning screen: collected examples, demonstrations and new models."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -141,8 +139,6 @@ class LearningPage(Page):
             self.result.setText,
         )
 
-    # Demonstrations
-
     def _set_recording(self, recording: bool) -> None:
         self._recording = recording
         self.record.setVisible(not recording)
@@ -197,8 +193,6 @@ class LearningPage(Page):
             lambda steps: finished(f"Kept with {steps} steps." if steps else "Nothing was kept."),
             finished,
         )
-
-    # Models
 
     def _comparing(self, comparing: bool) -> None:
         self.compare.setEnabled(not comparing)

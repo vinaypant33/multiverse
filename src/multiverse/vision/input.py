@@ -1,9 +1,3 @@
-"""Operate the real mouse and keyboard.
-
-Every step checks the stop signal, and a pressed button is always released.
-Like window.py, this must run in a thread prepared with use_real_pixels().
-"""
-
 from __future__ import annotations
 
 import ctypes
@@ -15,7 +9,7 @@ from multiverse.errors import VisionError
 from multiverse.vision.geometry import to_absolute
 from multiverse.vision.window import is_on_a_monitor, whole_desktop
 
-Check = Callable[[], None]  # raises if the user wants to stop
+Check = Callable[[], None]
 
 _user32 = ctypes.WinDLL("user32", use_last_error=True)
 _MOVE, _ABSOLUTE, _WHOLE_DESKTOP = 0x0001, 0x8000, 0x4000
@@ -72,7 +66,6 @@ def position() -> tuple[int, int]:
 
 
 def move_to(x: int, y: int, check: Check) -> None:
-    """Move in small steps, so that the user sees it and can interrupt."""
     if not is_on_a_monitor(x, y):
         raise VisionError("The target is outside the screen. Move the browser window fully into view.")
     start_x, start_y = position()
@@ -91,8 +84,6 @@ def move_to(x: int, y: int, check: Check) -> None:
 
 
 def click(check: Check) -> None:
-    """Click the main button at the current position."""
-    # Left-handed users can swap the buttons, which also affects sent input.
     down, up = _RIGHT if _user32.GetSystemMetrics(23) else _LEFT
     check()
     _send(_mouse(down))
@@ -111,7 +102,6 @@ def _press(key: int, *, control: bool = False) -> None:
 
 
 def replace_text(text: str, check: Check) -> None:
-    """Replace the text of the field that has the focus, character by character."""
     check()
     _press(ord("A"), control=True)
     _press(_BACKSPACE)

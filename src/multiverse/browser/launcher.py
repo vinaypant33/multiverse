@@ -1,5 +1,3 @@
-"""Start and stop a browser process with its own user data directory."""
-
 from __future__ import annotations
 
 import asyncio
@@ -23,7 +21,6 @@ class LaunchedBrowser:
 
 
 def is_directory_in_use(user_data_dir: Path) -> bool:
-    """True while a browser holds this directory, even one we did not start."""
     try:
         with (user_data_dir / "lockfile").open("r+b"):
             return False
@@ -34,7 +31,6 @@ def is_directory_in_use(user_data_dir: Path) -> bool:
 
 
 def read_port_file(user_data_dir: Path) -> tuple[int, str] | None:
-    """Read the port and websocket path, or None if they are not ready."""
     try:
         lines = (user_data_dir / _PORT_FILE).read_text("utf-8").splitlines()
     except (FileNotFoundError, PermissionError):
@@ -52,7 +48,6 @@ def build_arguments(browser: BrowserInfo, user_data_dir: Path, headless: bool) -
         "--remote-debugging-port=0",
         "--no-first-run",
         "--no-default-browser-check",
-        # Keep covered windows working, because several profiles run at once.
         "--disable-backgrounding-occluded-windows",
         "--disable-renderer-backgrounding",
     ]
@@ -65,7 +60,6 @@ def build_arguments(browser: BrowserInfo, user_data_dir: Path, headless: bool) -
 async def launch_browser(
     browser: BrowserInfo, user_data_dir: Path, *, headless: bool = False, timeout: float = 30.0
 ) -> LaunchedBrowser:
-    """Start the browser and wait until its control port is ready."""
     user_data_dir = user_data_dir.resolve()
     user_data_dir.mkdir(parents=True, exist_ok=True)
     if is_directory_in_use(user_data_dir):
@@ -107,7 +101,6 @@ async def launch_browser(
 
 
 def kill_process_tree(process: subprocess.Popen[bytes]) -> None:
-    """Force-stop a browser that we started, including its child processes."""
     if process.poll() is not None:
         return
     subprocess.run(
@@ -124,7 +117,6 @@ def kill_process_tree(process: subprocess.Popen[bytes]) -> None:
 
 
 async def wait_for_exit(launched: LaunchedBrowser, timeout: float) -> bool:
-    """Wait until the process has ended and released its directory."""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if launched.process.poll() is not None and not is_directory_in_use(

@@ -1,9 +1,3 @@
-"""Moves the REAL mouse in visible windows. Only runs when asked to:
-
-    MULTIVERSE_REAL_MOUSE=1    real mouse, scripted positions, no model needed
-    MULTIVERSE_REAL_MODEL=1    also runs the test that uses the vision model
-"""
-
 import asyncio
 import ctypes
 import json
@@ -28,7 +22,7 @@ pytestmark = [
     pytest.mark.real_mouse,
     pytest.mark.skipif(os.environ.get("MULTIVERSE_REAL_MOUSE") != "1", reason="uses the real mouse"),
 ]
-HOTKEY = "Ctrl+Alt+F11"  # not the default, so that a running copy is not disturbed
+HOTKEY = "Ctrl+Alt+F11"
 
 
 @pytest.fixture
@@ -87,7 +81,6 @@ async def test_exact_clicks_on_every_monitor(desk):
     for monitor in monitors:
         await desk.visit("canvas")
         scale = scale_of(monitor)
-        # The browser places windows in scaled units, not in real pixels.
         left, top = int(monitor["left"] / scale) + 40, int(monitor["top"] / scale) + 40
         tab = await place(desk.session, left, top)
         await tab.send(

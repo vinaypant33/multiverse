@@ -1,5 +1,3 @@
-"""Tasks from the app, from voice and from another program, with a scripted model."""
-
 import asyncio
 import json
 import urllib.error
@@ -36,7 +34,6 @@ class Setup:
         return found
 
     async def call(self, method, path, body=None, **headers):
-        """A real request over the network, as another program would send it."""
         headers = {"Authorization": f"Bearer {self.token}", **headers}
 
         def send():
@@ -101,7 +98,6 @@ async def test_approval_over_the_api(setup, allow):
     question = await setup.until(setup.service.questions)
     _, task = await setup.call("GET", f"/tasks/{answer['task_id']}")
     assert task["waiting"][0]["id"] == question[0].id and "Delete" in task["waiting"][0]["text"]
-    # anything that is not a real true or false is refused, and nothing happens
     status, _ = await setup.call("POST", f"/approvals/{question[0].id}", {"allow": "yes"})
     assert status == 400 and setup.service.questions()
     status, _ = await setup.call("POST", f"/approvals/{question[0].id}", {"allow": allow})
@@ -109,7 +105,7 @@ async def test_approval_over_the_api(setup, allow):
     result = await setup.service.wait()
     assert result.status == ("done" if allow else "not_approved")
     status, _ = await setup.call("POST", f"/approvals/{question[0].id}", {"allow": True})
-    assert status == 404  # it cannot be answered twice
+    assert status == 404
 
 
 async def test_the_api_refuses_strangers(setup):

@@ -1,13 +1,3 @@
-"""Measure speech recognition through the real pipeline.
-
-    python -m tests.voice_benchmark --record     read the sentences aloud once
-    python -m tests.voice_benchmark --mine       measure with your recordings
-    python -m tests.voice_benchmark              measure with computer-made voices
-
-Computer voices mispronounce some short Hindi words, so only your own recordings
-show how well Multiverse understands you. They stay in its data folder.
-"""
-
 import argparse
 import asyncio
 import sys
@@ -108,7 +98,7 @@ async def main():
         text = heard.text if heard else ""
         kind = understood(text)
         if spoken.kind == "chat":
-            good = kind == "task"  # not a control word and not an answer
+            good = kind == "task"
         elif spoken.kind == "task":
             plain = normal(text)
             hits = [any(normal(form) in plain for form in group) for group in spoken.needs]
@@ -117,7 +107,7 @@ async def main():
         else:
             good = kind == spoken.kind
         if not good and kind != "task":
-            wrong += 1  # something would have been triggered that nobody asked for
+            wrong += 1
         right += good
         if heard:
             times.append(heard.seconds)

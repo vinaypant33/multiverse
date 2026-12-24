@@ -9,8 +9,6 @@ from multiverse.tools import Toolbox
 
 
 class User:
-    """Stands in for the user: records every question and gives a set answer."""
-
     def __init__(self):
         self.answer = False
         self.questions = []
@@ -21,8 +19,6 @@ class User:
 
 
 class Driver:
-    """Short helpers around the toolbox."""
-
     def __init__(self, tools, site, user):
         self.tools, self.site, self.user = tools, site, user
 

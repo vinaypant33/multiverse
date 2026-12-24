@@ -1,5 +1,3 @@
-"""Choose an option in a dropdown."""
-
 from __future__ import annotations
 
 import asyncio
@@ -34,7 +32,7 @@ async def run(context: ToolContext, arguments: SelectOption) -> dict[str, Any]:
         raise ToolError(*_PROBLEMS[chosen["status"]])
     if chosen["status"] == "no_option":
         raise ToolError("no_option", f"Available options: {', '.join(chosen['options'])}")
-    await asyncio.sleep(0.1)  # some pages undo a choice in their own code
+    await asyncio.sleep(0.1)
     result = {"dropdown": ref.name, "selected": chosen["selected"]}
     if ref.page.loading:
         await ref.page.settle()

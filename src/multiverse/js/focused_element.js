@@ -1,4 +1,3 @@
-// The element that will receive key presses in this frame, if any.
 function () {
   const mv = globalThis.multiverse;
   const active = document.hasFocus() ? mv.activeElement() : null;

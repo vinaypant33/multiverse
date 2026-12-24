@@ -1,5 +1,3 @@
-// Helpers shared by the other snippets. They live in an isolated world, so the
-// web page can neither see nor change them.
 function () {
   if (globalThis.multiverse) return;
 
@@ -50,7 +48,6 @@ function () {
     return box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
   };
 
-  // Labels stand in for checkboxes and radios that a site has hidden.
   const controlOf = (element) => {
     if (element.tagName !== "LABEL") return element;
     return element.control || element;
@@ -69,7 +66,6 @@ function () {
       (isEditable(element) && SECRET_HINT.test(
         [element.name, element.id, element.placeholder, element.getAttribute("aria-label"),
           ...[...(element.labels || [])].map(labelText)].join(" ")));
-    // Remember it, because "show password" buttons change the field type.
     if (secret) knownSecrets.add(element);
     return secret;
   };
@@ -90,7 +86,6 @@ function () {
     return "button";
   };
 
-  // Text of a label without the content of a field placed inside it.
   const labelText = (label) => {
     const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
     const parts = [];
@@ -179,7 +174,6 @@ function () {
       return !(element.getAttribute("tabindex") === "-1" &&
         !element.matches("a,button,input,select,textarea,summary,[role],[onclick]"));
     }
-    // Plain elements that only look clickable: take the outermost one.
     if (getComputedStyle(element).cursor !== "pointer") return false;
     const parent = element.parentElement;
     return !(parent && getComputedStyle(parent).cursor === "pointer") &&
@@ -233,7 +227,6 @@ function () {
     return false;
   };
 
-  // True while the element, or something around it, plays an animation that ends.
   const isAnimating = (element) => {
     for (let node = element; node; node = node.parentNode || node.host) {
       if (node.getAnimations && node.nodeType === Node.ELEMENT_NODE &&

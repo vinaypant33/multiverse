@@ -1,5 +1,3 @@
-"""Wait for something to happen on the page."""
-
 from __future__ import annotations
 
 import asyncio
@@ -52,7 +50,7 @@ async def run(context: ToolContext, arguments: WaitFor) -> dict[str, Any]:
                     ):
                         return {"found": True, "url": url}
                 except FrameGoneError:
-                    pass  # the page is changing, so look again
+                    pass
                 await asyncio.sleep(0.15)
     except TimeoutError:
         raise ToolError(

@@ -55,7 +55,7 @@ def test_secrets_and_echoes():
 
 def test_sentence_end():
     end = SentenceEnd(end_silence=3 * BLOCK / 16000, max_seconds=1)
-    assert not any(end.feed(p) for p in (0.9, 0.1, 0.9, 0.9)) and not end.started  # a click
+    assert not any(end.feed(p) for p in (0.9, 0.1, 0.9, 0.9)) and not end.started
     assert not end.feed(0.9) and end.started
     assert [end.feed(p) for p in (0.9, 0.1, 0.1, 0.9, 0.1, 0.1, 0.1)] == [False] * 6 + [True]
     endless = SentenceEnd(1, max_seconds=10 * BLOCK / 16000)
@@ -80,8 +80,6 @@ def test_readable():
 
 
 class Room:
-    """A pretend user, microphone, recogniser and loudspeaker."""
-
     def __init__(self):
         self.sounds, self.said, self.shown = asyncio.Queue(), [], []
         self.spoken, self.is_speaking, self.open, self.silenced = "", False, False, 0
@@ -180,7 +178,6 @@ async def test_pause_and_continue(room):
     await asyncio.sleep(0.05)
     room.hear("pause", "जारी रखो", "stop")
     await asyncio.wait_for(talk, 1)
-    # "pause": hold, pause. "continue": hold, go on, continue. "stop": hold.
     assert room.paused == [True, True, True, False, False, True]
 
 
@@ -217,7 +214,6 @@ async def test_approval_needs_a_clear_yes(room, reply, allowed):
 
 
 async def test_own_voice_and_early_words_are_no_answer(room):
-    """A yes that overlaps with the question does not count."""
     answers = []
 
     async def work(assistant):
@@ -226,7 +222,7 @@ async def test_own_voice_and_early_words_are_no_answer(room):
             ApprovalRequest("click", 'button "Buy"', "x", "http://x")
         ))
         await asyncio.sleep(0.05)
-        room.hear("Say yes or no", "yes")  # while the app is speaking
+        room.hear("Say yes or no", "yes")
         await asyncio.sleep(0.3)
         assert not question.done()
         room.hear("no")

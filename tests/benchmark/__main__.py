@@ -1,8 +1,3 @@
-"""Measure the agent with the real local model, in a hidden browser.
-
-    python -m tests.benchmark [--fresh | --held-out] [--only NAME] [--part 1/2] [--steps] [--model MODEL]
-"""
-
 import argparse
 import asyncio
 import json
@@ -25,7 +20,6 @@ from .tasks import FRESH, TASKS
 
 
 async def run_hidden(task, session, site, settings, folder):
-    """With the vision fallback, but without the real mouse."""
     stop = StopController()
     vision = HiddenDesktop(
         replace(VisionSettings.from_environment(), model=settings.model), stop, folder / "f.jsonl"

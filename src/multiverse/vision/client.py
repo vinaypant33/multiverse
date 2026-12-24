@@ -1,5 +1,3 @@
-"""Ask a local vision model where something is."""
-
 from __future__ import annotations
 
 import asyncio
@@ -59,7 +57,6 @@ def _schema(name: str, properties: dict[str, Any]) -> dict[str, Any]:
 _LOCATION = _schema(
     "location",
     {
-        # Saying first what it sees makes the model find things without text.
         "seen": {"type": "string"},
         "found": {"type": "boolean"},
         "point_2d": {
@@ -93,7 +90,6 @@ class VisionClient:
     async def locate(
         self, image: Image.Image, target: str, wrong: list[tuple[float, float]]
     ) -> Located | None:
-        """Find the target. wrong lists positions that turned out not to be it."""
         question = (
             f"This is a picture of a web page. Find this target: {json.dumps(target, ensure_ascii=False)}\n"
             "Answer in JSON.\n"
@@ -118,7 +114,6 @@ class VisionClient:
         return Located(x, y, answer.label)
 
     async def is_visible(self, image: Image.Image, statement: str) -> bool:
-        """Check a statement about the picture. Anything unclear means no."""
         raw = await self._ask(
             "This is a picture of a web page. Is this true and clearly visible in it: "
             f"{json.dumps(statement, ensure_ascii=False)}\nAnswer in JSON.\n{_RULE}",

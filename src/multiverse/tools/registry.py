@@ -1,5 +1,3 @@
-"""All tools by name."""
-
 from multiverse.tools import (
     click,
     click_by_description,

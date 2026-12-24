@@ -1,5 +1,3 @@
-"""These tests start the installed browsers without showing windows."""
-
 import asyncio
 import subprocess
 import threading

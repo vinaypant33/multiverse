@@ -1,9 +1,3 @@
-"""A small API for other programs on this computer, such as Worktown.
-
-Every request needs the secret token from the data folder. Requests that come
-from a web page are refused, even with a token.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -29,7 +23,6 @@ _WAIT = 10.0
 
 
 def read_token(file: Path | None = None) -> str:
-    """The token, made on first use. Only this Windows user can read the folder."""
     file = file or data_dir() / "api_token.txt"
     try:
         token = file.read_text("ascii").strip()
@@ -72,8 +65,6 @@ class ApiServer:
         if self._thread.is_alive():
             self._server.shutdown()
         self._server.server_close()
-
-    # What each address does. All of this runs in the loop of the service.
 
     async def _start(self, body: dict[str, Any]) -> tuple[int, Any]:
         goal, profile = body.get("goal"), body.get("profile", "agent")

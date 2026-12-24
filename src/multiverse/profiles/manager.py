@@ -1,5 +1,3 @@
-"""Create, open, list, close and delete browser profiles."""
-
 from __future__ import annotations
 
 import asyncio
@@ -42,7 +40,6 @@ _RELEASE_SECONDS = 10.0
 
 
 async def _retry(action: Callable[[], object]) -> None:
-    """Repeat a file operation while Windows still holds files after a close."""
     deadline = time.monotonic() + _RELEASE_SECONDS
     while True:
         try:
@@ -63,8 +60,6 @@ class ProfileInfo:
 
 
 class OpenProfile:
-    """A profile whose browser is running."""
-
     def __init__(self, name: str, session: BrowserSession, lock: ProfileLock) -> None:
         self.name = name
         self.session = session
@@ -79,11 +74,9 @@ class OpenProfile:
         try:
             await self.session.close()
         finally:
-            # The connection is closed now, so the watcher finishes the cleanup.
             await asyncio.shield(self._watcher)
 
     async def wait_closed(self) -> None:
-        """Wait until the profile is closed, by code or by the user."""
         await asyncio.shield(self._watcher)
 
     async def _watch(self) -> None:
@@ -108,8 +101,6 @@ class OpenProfile:
 
 
 class ProfileManager:
-    """Keeps each profile in its own folder, never the user's normal profile."""
-
     def __init__(self, home: Path | None = None) -> None:
         home = (home or data_dir()).resolve()
         self._profiles = home / "profiles"
@@ -165,10 +156,19 @@ class ProfileManager:
         return found
 
     async def open(
-        self, name: str, *, headless: bool = False, timeout: float = 30.0
+        self,
+        name: str,
+        *,
+        create: bool = False,
+        headless: bool = False,
+        timeout: float = 30.0,
     ) -> OpenProfile:
-        """Start the browser for a profile. Fails if the profile is already open."""
         folder = self._folder(name)
+        if create:
+            try:
+                self.get(name)
+            except ProfileNotFoundError:
+                self.create(name)
         lock = self._lock(name)
         lock.acquire()
         try:
@@ -187,11 +187,9 @@ class ProfileManager:
         return profile
 
     def opened(self) -> tuple[OpenProfile, ...]:
-        """The profiles that this manager opened and that are still open."""
         return tuple(profile for profile in self._open.values() if profile.is_open)
 
     async def close(self, name: str) -> None:
-        """Close a profile opened by this manager. Closing twice is harmless."""
         self._folder(name)
         profile = self._open.get(name.lower())
         if profile is not None:
@@ -208,7 +206,6 @@ class ProfileManager:
             raise ExceptionGroup("Some profiles did not close cleanly.", errors)
 
     async def delete(self, name: str, *, confirm: bool = False) -> None:
-        """Permanently delete a closed profile, including its saved logins."""
         folder = self._folder(name)
         self.get(name)
         if confirm is not True:
@@ -220,7 +217,6 @@ class ProfileManager:
         try:
             if is_directory_in_use(folder / _BROWSER_DATA):
                 raise ProfileInUseError(f"Close the browser window for '{name}' first.")
-            # Renaming first means a half-finished deletion never looks usable.
             doomed = self._profiles / f".deleting-{uuid.uuid4().hex}"
             try:
                 await _retry(lambda: folder.rename(doomed))

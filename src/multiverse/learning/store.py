@@ -1,9 +1,3 @@
-"""Examples to learn from, in their own file on this computer.
-
-Nothing is kept unless learning is turned on and the user has judged the task.
-Passwords, card numbers, email addresses and phone numbers are masked first.
-"""
-
 from __future__ import annotations
 
 import json
@@ -29,10 +23,8 @@ CREATE TABLE IF NOT EXISTS examples (
 
 @dataclass(frozen=True)
 class Example:
-    """Each step has: page, history, note, tool, arguments, outcome, success."""
-
     goal: str
-    kind: str  # "task" or "demonstration"
+    kind: str
     status: str
     correct: bool
     steps: list[dict[str, Any]] = field(default_factory=list)
@@ -93,7 +85,6 @@ class LearningStore:
         return _example(row) if row else None
 
     def delete(self, numbers: Iterable[int] | None = None) -> None:
-        """Delete some examples, or all of them, also from the file itself."""
         with self._lock:
             with self._db:
                 if numbers is None:

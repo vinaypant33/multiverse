@@ -1,8 +1,3 @@
-"""Everything behind the window. It runs in its own thread, so the window never freezes.
-
-The window calls run(); news arrives as Qt signals, which are safe between threads.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -32,13 +27,13 @@ DEFAULT_PROFILE = "agent"
 
 
 class Engine(QObject):
-    event = Signal(str, dict)  # what the service does
-    heard = Signal(str, str)  # who, text
+    event = Signal(str, dict)
+    heard = Signal(str, str)
     microphone = Signal(bool)
-    review = Signal(str)  # recognised text that can be corrected now
-    voice_state = Signal(str)  # off, loading, ready, listening
+    review = Signal(str)
+    voice_state = Signal(str)
     problem = Signal(str)
-    _finished = Signal(object, object, object)  # callback, result, error
+    _finished = Signal(object, object, object)
 
     def __init__(
         self,
@@ -49,7 +44,7 @@ class Engine(QObject):
     ) -> None:
         super().__init__()
         self.preferences = preferences
-        self.profile = DEFAULT_PROFILE  # used for spoken tasks
+        self.profile = DEFAULT_PROFILE
         self.service: Service | None = None
         self.history = HistoryStore()
         self.learning = LearningStore()
@@ -61,15 +56,12 @@ class Engine(QObject):
         self._ready = threading.Event()
         self._thread = threading.Thread(target=self._work, name="engine", daemon=True)
         self._finished.connect(self._deliver)
-        # Voice
         self._assistant: Any = None
         self._hotkey: Any = None
         self._listening: asyncio.Task[None] | None = None
         self._pressed: asyncio.Event | None = None
         self._correction: asyncio.Future[str | None] | None = None
         self._stop_key: Any = None
-
-    # The thread
 
     def start(self) -> None:
         self._thread.start()
@@ -101,8 +93,6 @@ class Engine(QObject):
         then: Callable[[Any], None] | None = None,
         failed: Callable[[str], None] | None = None,
     ) -> None:
-        """Do something in the engine. then and failed are called in the window's thread."""
-
         async def guarded() -> None:
             try:
                 result, error = await work, None
@@ -123,7 +113,6 @@ class Engine(QObject):
             then(result)
 
     def close(self) -> None:
-        """Stop the task, close the browsers and end the thread."""
         done = asyncio.run_coroutine_threadsafe(self._end(), self._loop)
         try:
             done.result(30)
@@ -141,11 +130,9 @@ class Engine(QObject):
         await self.service.close()
         await self.manager.close_all()
 
-    # Tasks
-
     def _watch(self, kind: str, data: dict[str, Any]) -> None:
         if kind == "started" and not self.preferences.use_vision:
-            self._hold_stop_key()  # with vision, the emergency stop has its own hotkey
+            self._hold_stop_key()
         elif kind == "finished" and self._stop_key:
             key, self._stop_key = self._stop_key, None
             key.stop()
@@ -168,7 +155,6 @@ class Engine(QObject):
         return self.service.start(goal, profile, "app", url)
 
     def stop_now(self) -> None:
-        """Works at once, even if the engine is busy."""
         if self.service:
             self.service.stop_signal.stop("You stopped it.")
         self._loop.call_soon_threadsafe(self._quiet)
@@ -185,8 +171,6 @@ class Engine(QObject):
 
     async def answer(self, number: int, answer: bool | str | None) -> bool:
         return self.service.answer(number, answer)
-
-    # Profiles
 
     async def profiles(self) -> list[Any]:
         return self.manager.list()
@@ -210,8 +194,6 @@ class Engine(QObject):
         number = self.service.current
         if number is not None and self.history.get(number).profile.lower() == name.lower():
             raise MultiverseError("A task is running in this profile. Stop it first.")
-
-    # Settings
 
     async def apply(self, preferences: Preferences) -> None:
         voice_was_on = self._assistant is not None
@@ -239,8 +221,6 @@ class Engine(QObject):
         if new:
             new.start()
 
-    # Learning
-
     async def set_learning(self, on: bool) -> None:
         await self.apply(replace(self.preferences, learn=on))
 
@@ -257,7 +237,6 @@ class Engine(QObject):
         return export(self.learning.list(), data_dir() / "training")
 
     async def compare(self, candidate: str) -> Decision:
-        """Use the new model from now on, but only if it is better."""
         old = self.preferences.model
         decision = await self.service.compare_models(candidate, self.releases)
         if decision.switch and self.preferences.model == old:
@@ -271,8 +250,6 @@ class Engine(QObject):
             raise MultiverseError("There is no earlier model.")
         await self.apply(replace(self.preferences, model=previous))
         self.releases.rolled_back()
-
-    # Voice
 
     async def voice_on(self) -> None:
         if self._assistant:
@@ -326,11 +303,9 @@ class Engine(QObject):
         self.voice_state.emit("off")
 
     def talk(self) -> None:
-        """Push-to-talk. May be called from any thread."""
         self._loop.call_soon_threadsafe(self._pressed.set)
 
     async def _listen(self) -> None:
-        """Wait for the hotkey, or also for the wake word if one is set."""
         while True:
             self._pressed.clear()
             waiting = [asyncio.create_task(self._pressed.wait())]
@@ -341,7 +316,7 @@ class Engine(QObject):
                     await asyncio.wait(waiting, return_when=asyncio.FIRST_COMPLETED)
                     if self._pressed.is_set() and not self._assistant.is_working:
                         break
-                    if self._pressed.is_set():  # a task is running and already hears the user
+                    if self._pressed.is_set():
                         self._pressed.clear()
                         waiting[0] = asyncio.create_task(self._pressed.wait())
                 talk = self._pressed.is_set()
@@ -365,7 +340,6 @@ class Engine(QObject):
                 self.voice_state.emit("ready")
 
     async def _show_text(self, text: str) -> str | None:
-        """The window shows the text. The user may correct or cancel it."""
         self._correction = asyncio.get_running_loop().create_future()
         self.review.emit(text)
         try:

@@ -1,9 +1,3 @@
-"""Talk to the agent: listen, understand, act, answer.
-
-The microphone is open while the user talks to it and while a task runs. During
-a task only fixed words such as "stop" and answers to a question count.
-"""
-
 from __future__ import annotations
 
 import asyncio
@@ -33,7 +27,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 _ANSWER_SECONDS = 60.0
-_QUICK_SILENCE = 0.4  # during a task a short word must be recognised quickly
+_QUICK_SILENCE = 0.4
 _TEXT = {
     "start": ("Okay, I am on it.", "ठीक है, शुरू करता हूँ।"),
     "stopped": ("Stopped.", "रुक गया।"),
@@ -56,8 +50,6 @@ _TEXT = {
 
 
 class Ears(Protocol):
-    """Turns sound into text. The real one is Recogniser."""
-
     async def recognise(self, audio: NDArray[np.float32]) -> Heard: ...
 
 
@@ -68,11 +60,6 @@ class Mic(Protocol):
 
 
 class VoiceAssistant:
-    """review shows the recognised text and returns it, corrected if needed.
-
-    on_text(who, text) is told everything that is heard or said, never secrets.
-    """
-
     def __init__(
         self,
         settings: VoiceSettings,
@@ -92,20 +79,17 @@ class VoiceAssistant:
         self._work: asyncio.Task[AgentResult] | None = None
         self._question: asyncio.Future[str] | None = None
         self._asked_before: asyncio.Future[str] | None = None
-        self._held = False  # the agent waits until a sentence is understood
+        self._held = False
         self._hindi = False
         self._last_said = ""
         self._background: set[asyncio.Task[None]] = set()
 
     def connect(self, agent: Agent, tools: Toolbox) -> None:
-        """The agent needs approve and ask of this object, so it is added later."""
         self._agent, self._tools = agent, tools
 
     @property
     def is_working(self) -> bool:
         return self._work is not None and not self._work.done()
-
-    # Speaking
 
     async def say(self, text: str) -> None:
         self._last_said = text
@@ -118,27 +102,21 @@ class VoiceAssistant:
         await self.say(_TEXT[name][self._hindi])
 
     def _say_soon(self, name: str) -> None:
-        """Speak without making the user or the task wait."""
         task = asyncio.create_task(self._say(name))
         self._background.add(task)
         task.add_done_callback(self._background.discard)
 
-    # Listening
-
     async def _hear(self, wait_seconds: float | None) -> Heard | None:
-        """One sentence from the user. Echoes of the own voice are dropped."""
         spoken_over = ""
 
         def started() -> float | None:
             nonlocal spoken_over
-            # Only a question that was already open can be answered by this sentence.
             self._asked_before = self._question
             if self._voice.is_speaking:
                 spoken_over = self._voice.spoken
                 if self._settings.headset:
                     self._voice.stop()
             elif self.is_working and self._agent and not self._agent.is_paused:
-                # Hold still at the first sound. It may be a stop.
                 self._agent.pause()
                 self._held = True
             quick = self.is_working and self._question is None
@@ -160,10 +138,9 @@ class VoiceAssistant:
         return heard
 
     async def talk(self) -> AgentResult | None:
-        """One request, after push-to-talk. Returns the result of the task."""
         self._voice.stop()
         if self.is_working:
-            return None  # the microphone already listens during a task
+            return None
         self._mic.open()
         try:
             for _ in range(2):
@@ -180,7 +157,6 @@ class VoiceAssistant:
             self._mic.close()
 
     async def wait_for_wake_word(self) -> AgentResult | None:
-        """Only used if a wake word is set. The rest of the sentence is the request."""
         if not self._settings.wake_word:
             raise VoiceError("No wake word is set.")
         wake = normal(self._settings.wake_word)
@@ -198,10 +174,7 @@ class VoiceAssistant:
         finally:
             self._mic.close()
 
-    # Understanding
-
     async def handle(self, text: str) -> AgentResult | None:
-        """Do what a sentence says. Also used for typed corrections."""
         if contains_secret(text):
             await self._say("secret")
             return None
@@ -242,7 +215,6 @@ class VoiceAssistant:
             await self._say("resumed")
 
     def stop_now(self) -> None:
-        """Silence and halt at once. No language model is asked."""
         self._voice.stop()
         if self._question and not self._question.done():
             self._question.cancel()
@@ -268,7 +240,7 @@ class VoiceAssistant:
             await asyncio.gather(watcher, return_exceptions=True)
             self._work = None
         if result.status == "stopped":
-            return result  # "stopped" has been said already
+            return result
         if result.status == "not_approved":
             await self._say("refused")
         else:
@@ -277,7 +249,6 @@ class VoiceAssistant:
         return result
 
     async def _watch(self) -> None:
-        """While a task runs: fixed words, and answers to an open question."""
         while True:
             heard = await self._hear(None)
             word = control_word(heard.text) if heard else None
@@ -300,10 +271,7 @@ class VoiceAssistant:
                 else:
                     await self._control(word)
 
-    # Questions of the agent
-
     async def approve(self, request: ApprovalRequest) -> bool:
-        """Read out the details. Only a clear yes counts."""
         details = ". ".join(request.details)
         await self.say(f"{request.action} {request.target}. {details}")
         await self._say("approve")
@@ -326,7 +294,6 @@ class VoiceAssistant:
         return answer
 
     async def _answer(self) -> str | None:
-        """The next sentence that starts after the app has finished speaking."""
         self._question = asyncio.get_running_loop().create_future()
         try:
             async with asyncio.timeout(_ANSWER_SECONDS):

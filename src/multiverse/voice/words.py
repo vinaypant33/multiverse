@@ -1,8 +1,3 @@
-"""Words with a fixed meaning. No language model is involved here.
-
-A stop must work at once, and only a clear yes may allow a risky action.
-"""
-
 from __future__ import annotations
 
 import difflib
@@ -56,7 +51,6 @@ _SECRET = re.compile(
 
 
 def normal(text: str) -> str:
-    """Lower case without punctuation, so that spelling details do not matter."""
     text = unicodedata.normalize("NFKC", text).casefold().replace("'", "").replace("’", "")
     text = "".join(
         letter if unicodedata.category(letter)[0] in "LMN" else " " for letter in text
@@ -65,7 +59,6 @@ def normal(text: str) -> str:
 
 
 def _key(text: str) -> str:
-    """Also treat Hindi spellings alike that differ only in small marks."""
     text = unicodedata.normalize("NFD", normal(text))
     return text.replace("\u093c", "").replace("\u0901", "\u0902")
 
@@ -82,10 +75,8 @@ def _plain(text: str) -> str:
 
 
 def control_word(text: str) -> Control | None:
-    """The command, but only if nothing else was said."""
     sentences = [part for part in re.split(r"[.!?।]+", text) if part.strip()]
     if len(sentences) == 2:
-        # Speech recognition sometimes writes one command in both alphabets.
         first, second = map(_control_word, sentences)
         if is_hindi(sentences[0]) != is_hindi(sentences[1]) and (first or second):
             return first or second
@@ -96,7 +87,6 @@ def _control_word(text: str) -> Control | None:
     found = _CONTROL_KEYS.get(_key(text)) or _CONTROL_KEYS.get(_plain(text))
     if found:
         return found
-    # "stop stop stop" and "ruko ruko ruko" when someone is in a hurry
     words = set(_plain(text).split())
     if len(words) == 1 and (found := _CONTROL_KEYS.get(next(iter(words)))):
         return found
@@ -104,10 +94,6 @@ def _control_word(text: str) -> Control | None:
 
 
 def _nearly(text: str) -> Control | None:
-    """Accept small mistakes of the speech recognition in short Hindi commands.
-
-    An unwanted stop or pause does no harm. A yes is never guessed like this.
-    """
     heard = _plain(text).replace(" ", "")
     if not is_hindi(heard) or len(_plain(text).split()) > 3 or len(heard) < 4:
         return None
@@ -120,7 +106,6 @@ def _nearly(text: str) -> Control | None:
     return _CONTROL_KEYS[closest] if _likeness(heard, closest.replace(" ", "")) > 0.8 else None
 
 
-# Sounds that speech recognition confuses most often count as the same.
 _SAME_SOUND = str.maketrans(
     {
         letter: group[0]
@@ -131,7 +116,6 @@ _SAME_SOUND = str.maketrans(
 
 
 def _likeness(first: str, second: str) -> float:
-    """Consonants count twice, because Hindi vowel signs are misheard most often."""
     whole = difflib.SequenceMatcher(None, first, second, autojunk=False).ratio()
     bones = [
         "".join(letter for letter in word if unicodedata.category(letter)[0] == "L").translate(
@@ -143,7 +127,6 @@ def _likeness(first: str, second: str) -> float:
 
 
 def yes_or_no(text: str) -> bool | None:
-    """True or False only for a clear answer, otherwise None."""
     plain = _plain(text)
     if plain in _NO_KEYS or _key(text) in _NO_KEYS:
         return False
@@ -157,12 +140,10 @@ def yes_or_no(text: str) -> bool | None:
 
 
 def contains_secret(text: str) -> bool:
-    """Whether someone is saying a password or code out loud."""
     return bool(_SECRET.search(text))
 
 
 def is_echo(heard: str, spoken: str) -> bool:
-    """Whether the microphone only picked up the app's own voice."""
     words, own = normal(heard).split(), set(normal(spoken).split())
     return bool(words) and sum(word in own for word in words) >= 0.7 * len(words)
 

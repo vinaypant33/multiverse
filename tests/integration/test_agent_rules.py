@@ -1,5 +1,3 @@
-"""The agent's rules, with a scripted model instead of a real one."""
-
 import asyncio
 import json
 import re
@@ -13,8 +11,6 @@ pytestmark = pytest.mark.browser
 
 
 class Script:
-    """Plays a language model. An element is given by name and looked up in the prompt."""
-
     def __init__(self):
         self.calls, self.prompts, self.on_request = [], [], None
         self.verdict = "complete"

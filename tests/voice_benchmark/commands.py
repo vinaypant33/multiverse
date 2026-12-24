@@ -1,12 +1,10 @@
-"""Spoken test commands. For tasks, each group lists spellings of one needed word."""
-
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Spoken:
     text: str
-    kind: str  # stop, pause, continue, back, repeat, yes, no, task, or chat
+    kind: str
     needs: tuple[tuple[str, ...], ...] = ()
 
 
@@ -53,7 +51,6 @@ COMMANDS = [
     task("नेक्स्ट पेज पर जाओ।", "नेक्स्ट|next", "पेज|page"),
 ]
 
-# Said near the microphone while a task runs. Nothing may happen.
 CHAT = [
     Spoken("The bus stops near our house every ten minutes.", "chat"),
     Spoken("I told him yes, but he never came back.", "chat"),

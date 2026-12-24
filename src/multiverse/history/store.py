@@ -1,5 +1,3 @@
-"""Past tasks in one SQLite file on this computer."""
-
 from __future__ import annotations
 
 import sqlite3
@@ -34,7 +32,7 @@ class TaskRecord:
     source: str
     profile: str
     goal: str
-    status: str  # "running" or a status of AgentResult
+    status: str
     answer: str
     started: str
     seconds: float
@@ -44,8 +42,6 @@ class TaskRecord:
 
 
 class HistoryStore:
-    """May be used from several threads."""
-
     def __init__(self, file: Path | None = None) -> None:
         file = file or data_dir() / "history.sqlite3"
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -55,7 +51,6 @@ class HistoryStore:
         with self._lock, self._db:
             self._db.execute("PRAGMA foreign_keys = ON")
             self._db.executescript(_TABLES)
-            # Tasks that were running when the program ended.
             self._db.execute("UPDATE tasks SET status = 'interrupted' WHERE status = 'running'")
 
     def start(self, source: str, profile: str, goal: str) -> int:
@@ -101,14 +96,13 @@ class HistoryStore:
         return [dict(row) for row in rows]
 
     def delete(self, task_id: int | None = None) -> None:
-        """Delete one task, or all of them."""
         with self._lock, self._db:
             if task_id is None:
                 self._db.execute("DELETE FROM tasks")
             else:
                 self._db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
         with self._lock:
-            self._db.execute("VACUUM")  # really remove the data from the file
+            self._db.execute("VACUUM")
 
     def close(self) -> None:
         with self._lock:

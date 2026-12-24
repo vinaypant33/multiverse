@@ -1,5 +1,3 @@
-"""Turn collected examples into training data for a language model."""
-
 from __future__ import annotations
 
 import hashlib
@@ -12,7 +10,7 @@ from multiverse.agent.prompt import add_plan, build_messages, offered_tools
 from multiverse.learning.store import Example
 from multiverse.tools import Toolbox
 
-_CHECKED = 10  # every tenth goal is kept back to check the training
+_CHECKED = 10
 
 
 @dataclass(frozen=True)
@@ -23,7 +21,6 @@ class Export:
 
 
 def samples(example: Example) -> list[dict[str, Any]]:
-    """One sample per good step: what the model saw, and the right tool call."""
     if not example.correct or example.status != "done":
         return []
     return [
@@ -51,12 +48,10 @@ def samples(example: Example) -> list[dict[str, Any]]:
 
 
 def _is_kept_back(goal: str) -> bool:
-    """The same goal always lands on the same side, so the check stays honest."""
     return hashlib.sha256(goal.casefold().encode()).digest()[0] % _CHECKED == 0
 
 
 def export(examples: list[Example], folder: Path) -> Export:
-    """Write train.jsonl and check.jsonl, without repeated samples."""
     folder.mkdir(parents=True, exist_ok=True)
     tools = offered_tools(Toolbox.schemas(), False)
     lines: dict[bool, dict[str, None]] = {True: {}, False: {}}

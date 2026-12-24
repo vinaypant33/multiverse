@@ -1,5 +1,3 @@
-"""A lock that stops two programs from opening the same profile."""
-
 from __future__ import annotations
 
 import msvcrt
@@ -10,8 +8,6 @@ from multiverse.errors import ProfileInUseError
 
 
 class ProfileLock:
-    """Held by the operating system, so it is released even after a crash."""
-
     def __init__(self, path: Path) -> None:
         self._path = path
         self._descriptor: int | None = None

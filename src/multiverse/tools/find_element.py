@@ -1,5 +1,3 @@
-"""Find an element by its name, anywhere on the page."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -18,7 +16,6 @@ class FindElement(Arguments):
 
 
 def score(name: str, wanted: str) -> int:
-    """How well a name fits, from 0 (not at all) to 4 (exactly)."""
     name, wanted = (" ".join(value.casefold().split()) for value in (name, wanted))
     if name == wanted:
         return 4

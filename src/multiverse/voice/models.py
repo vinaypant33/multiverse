@@ -1,10 +1,3 @@
-"""The speech models: where they are kept, and the one time they are downloaded.
-
-    python -m multiverse.voice.models small turbo
-
-After this, voice control works without the internet.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -39,7 +32,6 @@ def models_dir() -> Path:
 
 
 def listening_model(size: str) -> Path:
-    """The folder of a downloaded speech recognition model."""
     if size not in _LISTENING:
         raise VoiceError(f"Unknown size '{size}'. Choose from: {', '.join(_LISTENING)}.")
     folder = models_dir() / f"whisper-{size}"

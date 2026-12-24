@@ -1,5 +1,3 @@
-"""Colours and spacing in one place. Follows the light or dark mode of Windows."""
-
 from __future__ import annotations
 
 from pathlib import Path

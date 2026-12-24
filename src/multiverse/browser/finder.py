@@ -1,9 +1,3 @@
-"""Find a genuine, installed Chrome or Edge.
-
-Other Chromium browsers can register themselves under the name "chrome.exe",
-so the publisher and product recorded in the file are always checked.
-"""
-
 from __future__ import annotations
 
 import ctypes
@@ -48,7 +42,6 @@ _INSTALL_FOLDER = {
 
 
 def read_file_identity(path: Path) -> FileIdentity | None:
-    """Read publisher, product and version from a Windows executable."""
     version_dll = ctypes.WinDLL("version", use_last_error=True)
     size = version_dll.GetFileVersionInfoSizeW(str(path), None)
     if not size:
@@ -79,7 +72,6 @@ def read_file_identity(path: Path) -> FileIdentity | None:
 
 
 def inspect_browser(path: Path, kind: BrowserKind) -> BrowserInfo | None:
-    """Return browser details, or None if the file is not the genuine browser."""
     if not path.is_file():
         return None
     identity = read_file_identity(path)
@@ -100,7 +92,6 @@ def _registry_path(hive_name: str, executable: str) -> Path | None:
 
 
 def candidate_paths(kind: BrowserKind) -> Iterator[Path]:
-    """Yield possible locations, machine-wide installations first."""
     executable = _EXECUTABLE[kind]
     machine = _registry_path("HKEY_LOCAL_MACHINE", executable)
     if machine:
@@ -115,7 +106,6 @@ def candidate_paths(kind: BrowserKind) -> Iterator[Path]:
 
 
 def find_browser(kind: BrowserKind | str | None = None) -> BrowserInfo:
-    """Find one browser. Without a kind, prefer Chrome and then Edge."""
     if sys.platform != "win32":
         raise BrowserNotFoundError("Multiverse v1 supports Windows only.")
     kinds = [BrowserKind(kind)] if kind is not None else list(BrowserKind)

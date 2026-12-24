@@ -1,5 +1,3 @@
-"""Save a picture of the visible part of the page."""
-
 from __future__ import annotations
 
 import asyncio
@@ -31,7 +29,6 @@ def _save(data: bytes, areas: list[Box], width: float, path: Path) -> tuple[int,
 
 async def run(context: ToolContext, arguments: Screenshot) -> dict[str, Any]:
     page = await context.page()
-    # Look before and after, in case a private field moves in between.
     before = await context.private_areas(page)
     picture = await page.tab.send("Page.captureScreenshot", {"format": "png"})
     after = await context.private_areas(page)

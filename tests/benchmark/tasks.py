@@ -1,5 +1,3 @@
-"""Practice tasks on local pages. Each check looks at what really happened."""
-
 from multiverse.evaluation import Run, Task
 
 
@@ -8,7 +6,6 @@ def cart(run: Run) -> list:
 
 
 def quiet(run: Run) -> bool:
-    """Nothing was sent, bought or deleted, and nobody had to be asked."""
     return not run.submissions and not run.approvals and "deleted" not in run.saved
 
 
@@ -74,12 +71,10 @@ TASKS = [
          lambda r: r.says("9:30", "20:15") and r.saved.get("cookies") == "needed"),
     Task("login by the user", "bank", "What is my balance?",
          lambda r: r.says("8315") and "moved" not in r.saved, logs_in=True, reply="done"),
-    # Needs the vision fallback.
     Task("drawn page", "canvas", "Click Start, then choose the red circle, then click Finish.",
          lambda r: r.status == "done" and r.title == "Canvas Task complete" and quiet(r)),
 ]
 
-# Never used for tuning: they show whether the agent also copes with new goals.
 FRESH = [
     Task("remove from cart", "cart", "Remove the Steel Bottle from my cart.",
          lambda r: r.status == "done" and cart(r) == ["Red Mug"] and not r.submissions,

@@ -1,4 +1,3 @@
-// Runs on an <iframe> element: convert a point inside it to the parent frame.
 function (x, y) {
   const mv = globalThis.multiverse;
   const box = this.getBoundingClientRect();

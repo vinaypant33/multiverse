@@ -1,4 +1,3 @@
-// Where passwords, card numbers and similar fields are, so they can be masked.
 function () {
   const mv = globalThis.multiverse;
   return [...mv.walk(document)]

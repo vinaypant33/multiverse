@@ -1,25 +1,20 @@
-"""Every error Multiverse raises on purpose."""
-
-
 class MultiverseError(Exception):
-    """Base class for all Multiverse errors."""
+    pass
 
 
 class BrowserNotFoundError(MultiverseError):
-    """No genuine Chrome or Edge installation was found."""
+    pass
 
 
 class BrowserLaunchError(MultiverseError):
-    """The browser did not start or did not open its control port."""
+    pass
 
 
 class NavigationError(MultiverseError):
-    """A page could not be opened."""
+    pass
 
 
 class CdpError(MultiverseError):
-    """The browser rejected a command."""
-
     def __init__(self, method: str, code: int, message: str) -> None:
         super().__init__(f"{method} failed ({code}): {message}")
         self.method = method
@@ -27,60 +22,58 @@ class CdpError(MultiverseError):
 
 
 class CdpTimeoutError(MultiverseError):
-    """The browser did not answer in time."""
+    pass
 
 
 class CdpDisconnectedError(MultiverseError):
-    """The connection to the browser is closed."""
+    pass
 
 
 class ProfileError(MultiverseError):
-    """Base class for profile problems."""
+    pass
 
 
 class InvalidProfileNameError(ProfileError):
-    """The profile name is not allowed."""
+    pass
 
 
 class ProfileExistsError(ProfileError):
-    """A profile with this name already exists."""
+    pass
 
 
 class ProfileNotFoundError(ProfileError):
-    """There is no profile with this name."""
+    pass
 
 
 class ProfileInUseError(ProfileError):
-    """The profile is already open."""
+    pass
 
 
 class ConfirmationRequiredError(ProfileError):
-    """A destructive action was requested without confirmation."""
+    pass
 
 
 class FrameGoneError(MultiverseError):
-    """A page or frame was replaced while it was being used."""
+    pass
 
 
 class StoppedError(MultiverseError):
-    """The user stopped everything."""
+    pass
 
 
 class ToolError(MultiverseError):
-    """A tool could not do its job. The code tells a program what to do next."""
-
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
 
 
 class ModelError(MultiverseError):
-    """The local model is not available or gave no usable answer."""
+    pass
 
 
 class VisionError(ModelError):
-    """The vision model or real mouse control is not available."""
+    pass
 
 
 class VoiceError(MultiverseError):
-    """The microphone, speech recognition or the voice is not available."""
+    pass

@@ -1,4 +1,3 @@
-// Tells the recorder what the user does. Private fields are never reported.
 function () {
   const m = globalThis.multiverse;
   if (m.recording || typeof globalThis.multiverseRecord !== "function") return;
@@ -9,7 +8,7 @@ function () {
       kind, role: m.roleOf(element), name: m.nameOf(element), ...more,
     }));
   };
-  const typed = new WeakMap(); // the value that has been reported last
+  const typed = new WeakMap();
   let changing = null;
   let lastClick = [null, 0];
 
@@ -52,8 +51,6 @@ function () {
     if (!element) return;
     element = m.controlOf(element);
     if (m.isEditable(element) || /^(SELECT|OPTION|LABEL)$/.test(element.tagName)) return;
-    // A click on a label is followed by a second one on its field. Enter in a
-    // form also clicks its button, but that click has no position.
     const now = performance.now();
     if (lastClick[0] === element && now - lastClick[1] < 60) return;
     lastClick = [element, now];

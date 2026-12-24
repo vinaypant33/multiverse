@@ -1,5 +1,3 @@
-"""List what can be used on the page."""
-
 from __future__ import annotations
 
 from typing import Any

@@ -1,5 +1,3 @@
-"""The desktop app without a visible window: real browser, scripted model."""
-
 import json
 import os
 import time
@@ -124,7 +122,7 @@ def test_profiles(app, monkeypatch):
     page.name.setText("work")
     page.create.click()
     app.until(lambda: page.list.rowCount() == 2)
-    page.name.setText("Work")  # the same name again
+    page.name.setText("Work")
     page.create.click()
     app.until(lambda: page.problem.text())
     names = [page.list.item(line, 0).text() for line in range(2)]
@@ -140,7 +138,7 @@ def test_profiles(app, monkeypatch):
     page.delete.click()
     app.until(lambda: page.list.rowCount() == 1)
     page.list.selectRow(0)
-    assert not page.delete.isEnabled()  # the default profile stays
+    assert not page.delete.isEnabled()
 
 
 def test_settings_and_a_task_from_another_program(app):
@@ -225,7 +223,7 @@ def test_correcting_what_was_heard(app):
     assert app.window._pages.currentWidget() is page
     page.text.setText("open the inbox")
     page.text.textEdited.emit("open the inbox")
-    assert not page._timer.isActive()  # nothing starts by itself any more
+    assert not page._timer.isActive()
     page.go.click()
     app.until(lambda: results)
     app.engine.run(app.engine._show_text("wrong"), results.append)

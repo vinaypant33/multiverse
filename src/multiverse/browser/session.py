@@ -1,5 +1,3 @@
-"""A running browser and its tabs."""
-
 from __future__ import annotations
 
 import asyncio
@@ -28,7 +26,6 @@ class TabInfo:
 
 
 def check_url(url: str) -> str:
-    """Allow ordinary web addresses only, never javascript: or file: links."""
     if url == "about:blank":
         return url
     try:
@@ -42,7 +39,6 @@ def check_url(url: str) -> str:
 
 
 def is_browser_dialog(url: str) -> bool:
-    """True for the browser's own dialogs, which it reports as if they were tabs."""
     parts = urlsplit(url)
     return parts.scheme in ("chrome", "edge") and any(
         word in (parts.hostname or "") for word in ("dialog", "popup", "bubble")
@@ -50,8 +46,6 @@ def is_browser_dialog(url: str) -> bool:
 
 
 class Tab:
-    """One attached browser tab."""
-
     def __init__(self, connection: CdpConnection, target_id: str, session_id: str) -> None:
         self.id = target_id
         self._connection = connection
@@ -71,7 +65,6 @@ class Tab:
         return TabInfo(target["targetId"], target["title"], target["url"])
 
     async def navigate(self, url: str, *, timeout: float = 30.0) -> TabInfo:
-        """Open an address and wait until the new page has loaded."""
         check_url(url)
         try:
             async with asyncio.timeout(timeout):
@@ -82,11 +75,10 @@ class Tab:
             raise CdpTimeoutError(f"The page did not load within {timeout:g} s.") from error
 
     async def _stop_loading(self) -> None:
-        """Cancel a stuck load, so that the tab can be used again at once."""
         try:
             await self.send("Page.stopLoading", timeout=2)
         except MultiverseError:
-            pass  # the original timeout is the error worth reporting
+            pass
 
     async def _navigate(self, url: str) -> None:
         await self.send("Page.enable")
@@ -107,15 +99,13 @@ class Tab:
             if result.get("errorText"):
                 raise NavigationError(f"The page could not be opened: {result['errorText']}")
             if "loaderId" not in result:
-                return  # a jump within the same page does not load anything
+                return
             closed = asyncio.create_task(self._connection.wait_closed())
             while True:
                 navigation = asyncio.create_task(loaded.get())
                 await asyncio.wait({navigation, closed}, return_when=asyncio.FIRST_COMPLETED)
                 if not navigation.done():
                     raise NavigationError("The browser closed while the page was loading.")
-                # Ignore a late event from the page we are leaving. A different
-                # new loader is accepted, because pages can redirect themselves.
                 if navigation.result() != frame["loaderId"]:
                     return
         finally:
@@ -126,8 +116,6 @@ class Tab:
 
 
 class BrowserSession:
-    """Owns one browser process and its CDP connection."""
-
     def __init__(
         self, browser: BrowserInfo, launched: LaunchedBrowser, connection: CdpConnection
     ) -> None:
@@ -188,7 +176,6 @@ class BrowserSession:
         return self._tabs[tab_id]
 
     async def first_tab(self) -> Tab:
-        """Return the first tab, creating one if the browser has none."""
         tabs = await self.list_tabs()
         if tabs:
             return await self.attach(tabs[0].id)
@@ -196,7 +183,6 @@ class BrowserSession:
         return await self.attach(created["targetId"])
 
     async def close(self) -> None:
-        """Close normally so logins are saved; force only if that fails."""
         async with self._close_lock:
             if self._finished:
                 return
@@ -205,7 +191,7 @@ class BrowserSession:
                     try:
                         await self.connection.send("Browser.close", timeout=5)
                     except MultiverseError:
-                        pass  # the browser may disconnect before it answers
+                        pass
                 await self.connection.close()
                 exited = await wait_for_exit(self._launched, 10)
             except BaseException:

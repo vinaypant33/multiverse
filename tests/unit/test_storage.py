@@ -1,5 +1,3 @@
-"""History, saved settings and the privacy filter."""
-
 import json
 import sqlite3
 
@@ -48,7 +46,7 @@ def test_history(tmp_path):
     assert store.steps(number)[0]["outcome"] == "ok"
     store.close()
 
-    store = HistoryStore(file)  # the program ended while a task was running
+    store = HistoryStore(file)
     assert store.get(other).status == "interrupted" and store.get(number).status == "done"
     store.delete(number)
     assert store.get(number) is None and store.steps(number) == []

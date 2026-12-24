@@ -1,5 +1,3 @@
-"""Record how the user does a task, in the same form as the agent's own steps."""
-
 from __future__ import annotations
 
 import asyncio
@@ -29,7 +27,7 @@ class Recorder:
         self._tabs: set[int] = set()
         self._history: list[str] = []
         self.steps: list[dict[str, Any]] = []
-        self.missed = 0  # actions on something that was not in the page view
+        self.missed = 0
         self._watcher: asyncio.Task[None] | None = None
 
     async def start(self) -> None:
@@ -68,7 +66,6 @@ class Recorder:
         self._page, self._shown = page, describe_page(page, tabs, True, room, False)
 
     def _action(self, action: dict[str, Any]) -> None:
-        """Called for everything the user does, in the right order."""
         kind = action["kind"]
         if self._page is None:
             return
@@ -113,7 +110,6 @@ class Recorder:
         self._history.append(f"{len(self.steps)}. {tool} {target}{rest} -> ok")
 
     async def finish(self, answer: str) -> Example:
-        """End the recording. The answer is what the agent should say at the end."""
         await self.cancel()
         await self._look()
         self._add("finish", {"success": True, "answer": answer.strip()}, self._shown, "")

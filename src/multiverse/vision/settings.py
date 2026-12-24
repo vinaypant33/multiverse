@@ -1,5 +1,3 @@
-"""Settings for the vision model and for real mouse control."""
-
 from __future__ import annotations
 
 import os
@@ -28,7 +26,6 @@ class VisionSettings:
             "model": "MULTIVERSE_VISION_MODEL",
             "stop_hotkey": "MULTIVERSE_STOP_HOTKEY",
         }
-        # One model for everything, unless a separate vision model is chosen.
         values = {"model": os.environ.get("MULTIVERSE_MODEL")}
         values |= {key: os.environ[name] for key, name in names.items() if os.environ.get(name)}
         return cls(**{key: value for key, value in values.items() if value})

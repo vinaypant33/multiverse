@@ -1,5 +1,3 @@
-"""Small building blocks shared by the pages."""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -20,7 +18,6 @@ SOURCE = {"app": "App", "voice": "Voice", "worktown": "Worktown"}
 
 
 def label(text: str = "", role: str = "") -> QLabel:
-    """Text is always shown as plain text, because it can come from a web page."""
     made = QLabel(text)
     made.setTextFormat(Qt.TextFormat.PlainText)
     made.setWordWrap(True)
@@ -39,7 +36,6 @@ def button(text: str, action: Callable[[], object], role: str = "") -> QPushButt
 
 
 def row(*items: QWidget | None) -> QHBoxLayout:
-    """Widgets side by side. None is a stretching gap."""
     line = QHBoxLayout()
     line.setSpacing(8)
     for item in items:
@@ -67,7 +63,6 @@ def table(*titles: str, wide: int) -> QTableWidget:
 
 
 def fill(target: QTableWidget, rows: list[tuple[object, list[str]]]) -> None:
-    """Each row has a key, which selected() returns, and its texts."""
     before = selected(target)
     target.setRowCount(len(rows))
     for number, (key, texts) in enumerate(rows):
@@ -112,4 +107,4 @@ class Page(QWidget):
         self.body.addWidget(label(about, "quiet"))
 
     def shown(self) -> None:
-        """Called each time the page is opened."""
+        pass

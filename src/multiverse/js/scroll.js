@@ -1,4 +1,3 @@
-// Scroll the page, or the scrollable area around an element.
 function (id, direction, screens) {
   const mv = globalThis.multiverse;
   const page = document.scrollingElement || document.documentElement;

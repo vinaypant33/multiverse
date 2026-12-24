@@ -1,5 +1,3 @@
-"""The user's settings, kept as one small JSON file."""
-
 from __future__ import annotations
 
 import json
@@ -19,7 +17,7 @@ class Preferences:
     model: str = "qwen/qwen3-vl-8b"
     max_steps: int = 25
     max_seconds: int = 300
-    use_vision: bool = True  # the real mouse, if a normal click fails
+    use_vision: bool = True
     stop_hotkey: str = "Ctrl+Alt+Q"
     push_to_talk: str = "Ctrl+Alt+Space"
     wake_word: str = ""
@@ -28,10 +26,10 @@ class Preferences:
     save_audio: bool = False
     api_enabled: bool = False
     api_port: int = 18230
-    learn: bool = False  # keep examples for the learning system
+    learn: bool = False
 
     def __post_init__(self) -> None:
-        self.agent()  # checks the address and the limits
+        self.agent()
         parse_hotkey(self.stop_hotkey)
         parse_hotkey(self.push_to_talk)
         if parse_hotkey(self.stop_hotkey) == parse_hotkey(self.push_to_talk):
@@ -58,7 +56,6 @@ class Preferences:
 
     @classmethod
     def load(cls, file: Path | None = None) -> Preferences:
-        """Unknown or broken entries fall back to the defaults."""
         try:
             stored = json.loads((file or _file()).read_text("utf-8"))
             known = {field.name: type(field.default) for field in fields(cls)}

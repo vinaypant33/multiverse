@@ -76,7 +76,7 @@ Learning is off until you turn it on. Then each task ends with "Was this correct
 
 A new model is used only if it passes more of 50 fixed tasks than the current one and does nothing without asking. One click goes back. Training itself is not included yet; see [PROGRESS.md](PROGRESS.md).
 
-## Demo
+## Demos
 
 Opens two separate profiles on https://example.com:
 
@@ -89,8 +89,6 @@ The tools demo fills in a local form and asks before submitting it:
 ```powershell
 .venv\Scripts\python examples\tools_demo.py
 ```
-
-For the first demo, add `--browser edge` to use Edge when the demo profiles are first created.
 
 ## Tests
 
@@ -106,8 +104,7 @@ from multiverse import ProfileManager
 
 async def main():
     async with ProfileManager() as manager:
-        manager.create("work")
-        profile = await manager.open("work")
+        profile = await manager.open("work", create=True)
         tab = await profile.session.first_tab()
         print(await tab.navigate("https://example.com"))
 

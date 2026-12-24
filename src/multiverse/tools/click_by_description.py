@@ -1,5 +1,3 @@
-"""Click something that has no element ID, such as a drawing on a canvas."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -24,7 +22,6 @@ class ClickByDescription(Arguments):
 
 
 async def _same_name(context: ToolContext, description: str) -> click.Click | None:
-    """The only element with exactly this name, if there is one."""
     view = await context.read(whole_page=True, text_limit=0)
     matches = [item["id"] for item in view["elements"] if score(item["name"], description) == 4]
     return click.Click(element_id=matches[0]) if len(matches) == 1 else None

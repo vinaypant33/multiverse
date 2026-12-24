@@ -1,5 +1,3 @@
-"""A small async client for the Chrome DevTools Protocol."""
-
 from __future__ import annotations
 
 import asyncio
@@ -19,16 +17,10 @@ logger = logging.getLogger(__name__)
 
 EventHandler = Callable[[dict[str, Any]], Awaitable[None] | None]
 
-_MAX_MESSAGE_BYTES = 256 * 1024 * 1024  # large screenshots arrive as one message
+_MAX_MESSAGE_BYTES = 256 * 1024 * 1024
 
 
 class CdpConnection:
-    """One websocket to the browser, shared by all of its tabs.
-
-    Command parameters and event contents are never logged, because they can
-    contain page text or passwords.
-    """
-
     def __init__(self, socket: ClientConnection) -> None:
         self._socket = socket
         self._ids = itertools.count(1)
@@ -48,7 +40,7 @@ class CdpConnection:
                 max_size=_MAX_MESSAGE_BYTES,
                 ping_interval=None,
                 compression=None,
-                proxy=None,  # the browser is on this computer
+                proxy=None,
             )
         except (OSError, TimeoutError, WebSocketException) as error:
             raise CdpDisconnectedError(f"Could not connect to the browser: {error}") from error
@@ -69,7 +61,6 @@ class CdpConnection:
         session_id: str | None = None,
         timeout: float = 30.0,
     ) -> dict[str, Any]:
-        """Send a command and return its result."""
         if self.is_closed:
             raise CdpDisconnectedError("The connection to the browser is closed.")
         message_id = next(self._ids)
@@ -92,7 +83,6 @@ class CdpConnection:
     def on(
         self, method: str, handler: EventHandler, *, session_id: str | None = None
     ) -> Callable[[], None]:
-        """Call handler for each matching event. Returns an unsubscribe function."""
         key = (method, session_id)
         self._handlers.setdefault(key, []).append(handler)
 
@@ -136,7 +126,7 @@ class CdpConnection:
     def _resolve(self, message: dict[str, Any]) -> None:
         entry = self._pending.get(message["id"])
         if entry is None or entry[1].done():
-            return  # the caller already timed out
+            return
         method, future = entry
         error = message.get("error")
         if error:

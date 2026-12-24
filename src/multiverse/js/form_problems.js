@@ -1,4 +1,3 @@
-// Why the browser refuses to send the form of an element, field by field.
 function (id) {
   const mv = globalThis.multiverse;
   const form = mv.get(id)?.closest("form");

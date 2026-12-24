@@ -1,5 +1,3 @@
-"""Local pages for tests, demos and practice. Nothing here uses the internet."""
-
 from __future__ import annotations
 
 import threading
@@ -10,7 +8,6 @@ from types import TracebackType
 from urllib.parse import parse_qs, urlsplit
 
 
-# Ports that Chrome and Edge refuse to open, because other services use them.
 _REFUSED_PORTS = {
     1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, *range(6665, 6670), 6679,
     6697, 10080,
@@ -58,15 +55,13 @@ class _Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         except OSError:
-            pass  # the browser stopped waiting
+            pass
 
     def log_message(self, format: str, *args: object) -> None:
         pass
 
 
 class LocalSite:
-    """Serves the pages on this computer only."""
-
     def __init__(self) -> None:
         self._server = _Server()
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
@@ -77,7 +72,6 @@ class LocalSite:
 
     @property
     def submissions(self) -> list[dict[str, str]]:
-        """Every form that really reached the server."""
         return self._server.submissions
 
     def __enter__(self) -> LocalSite:

@@ -1,5 +1,3 @@
-"""The only way to run a tool: validate, ask for approval, act, report."""
-
 from __future__ import annotations
 
 import asyncio
@@ -44,15 +42,6 @@ _ERROR_CODES: tuple[tuple[type[MultiverseError], str], ...] = (
 
 
 class Toolbox:
-    """Runs tools in one browser, one at a time.
-
-    approver is asked before anything is sent, submitted, bought or deleted.
-    Without one, those actions are refused.
-
-    vision turns on Method 2: if a normal action does not work, the real mouse
-    is used. It needs "async with", which also starts the stop hotkey.
-    """
-
     def __init__(
         self,
         session: BrowserSession,
@@ -79,16 +68,13 @@ class Toolbox:
 
     @property
     def waited_for_user(self) -> float:
-        """Seconds spent on approval questions, which are not the agent's time."""
         return self._context.gate.waited
 
     @staticmethod
     def schemas() -> list[dict[str, Any]]:
-        """All tools in the format used for language model tool calls."""
         return [tool.schema() for tool in TOOLS.values()]
 
     async def run(self, name: str, arguments: Mapping[str, Any] | None = None) -> ToolResult:
-        """Run one tool. Problems are returned in the result, not raised."""
         started = time.perf_counter()
 
         def failed(code: str, message: str, method: str = "none") -> ToolResult:
@@ -101,7 +87,6 @@ class Toolbox:
         try:
             values = tool.arguments.model_validate(dict(arguments or {}))
         except ValidationError as error:
-            # The rejected value itself is left out, as it may be private.
             problems = "; ".join(
                 f"{'.'.join(map(str, item['loc'])) or 'arguments'}: {item['msg']}"
                 for item in error.errors(include_input=False, include_url=False)
@@ -141,7 +126,6 @@ class Toolbox:
         return ToolResult(True, method, result, None, round(time.perf_counter() - started, 3))
 
     async def watch_user(self, on_action: Callable[[dict[str, Any]], None]) -> None:
-        """Report what the user does on the current page. Harmless to call again."""
         async with self._one_at_a_time:
             try:
                 page = await self._context.page()
