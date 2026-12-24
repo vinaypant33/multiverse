@@ -36,10 +36,10 @@ You need Windows, Python 3.11 or newer, and Chrome or Edge.
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\python -m pip install "webhand[app,voice]"
+.venv\Scripts\python -m pip install "webhand[app,voice] @ git+https://github.com/vinaypant33/webhand.git"
 ```
 
-For the Python library alone, `pip install webhand` is enough.
+This installs from GitHub and needs [Git](https://git-scm.com). Leave out `[app,voice]` if you only want the Python library.
 
 To give tasks in words you also need a local model. This one uses about 8 GB of graphics memory:
 
@@ -82,10 +82,13 @@ async def main():
 asyncio.run(main())
 ```
 
+New to it? The [tutorial](https://github.com/vinaypant33/webhand/blob/main/docs/TUTORIAL.md) goes through everything step by step, on practice pages.
+
 ## Guides
 
 | Guide | What is in it |
 |---|---|
+| [**Tutorial**](https://github.com/vinaypant33/webhand/blob/main/docs/TUTORIAL.md) | Start here: your first programs, step by step |
 | [Desktop app and voice](https://github.com/vinaypant33/webhand/blob/main/docs/APP.md) | Screens, spoken commands, learning |
 | [Python library](https://github.com/vinaypant33/webhand/blob/main/docs/PYTHON.md) | The 14 tools, the agent, approvals, settings |
 | [Other programs](https://github.com/vinaypant33/webhand/blob/main/docs/API.md) | Start tasks over a local web address |

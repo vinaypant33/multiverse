@@ -1,5 +1,7 @@
 # Python library
 
+New to Webhand? Start with the [tutorial](TUTORIAL.md).
+
 ## Profiles
 
 A profile is a separate browser with its own logins. It is stored in `%USERPROFILE%\.webhand`.

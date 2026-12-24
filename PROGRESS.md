@@ -15,7 +15,7 @@
 
 ## Decisions
 - The name is Webhand, because "multiverse" is already taken on PyPI. "webhand" was free there on 2026-12-24.
-- Private GitHub repository, `main` branch. Parts are built in order, with a review after each.
+- GitHub repository, `main` branch. Parts are built in order, with a review after each.
 - User data in `%USERPROFILE%\.webhand\`, outside the repository.
 - One Qwen3-VL-8B for both agent and vision; voice models on CPU.
 - Python 3.12 for development; the code targets 3.11 and later.
@@ -108,6 +108,9 @@ Real-mouse tests only run when asked for: set `WEBHAND_REAL_MOUSE=1`, and `WEBHA
 - Version 0.1.0 under the MIT licence is built and passes the PyPI check. It is **not uploaded yet**.
 - Installed from the built file in a clean Python 3.12: the library, the command and the form demo work. The app and voice parts were checked with the packages already on this PC; a full new download of them was not tried.
 - To build again: `python -m build`, then `python -m twine check dist/*`.
+
+## Documentation (2026-12-24)
+- `tests/integration/test_docs.py` runs every complete program in the README, the Python guide and the tutorial, compares the printed output, and checks the links between files. The agent programs use a scripted model there; the one in the tutorial was also run once with the real 8B model.
 
 ## Known limits
 - Private fields are recognised by type, label and name. A site that labels them unusually could be missed.
